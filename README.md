@@ -62,6 +62,7 @@ Search for this, and you will find!
         <li><a href="#basic-support-functions">Basic Support Functions</a></li>
         <li><a href="#core-functions">Core Functions</a></li>
         <li><a href="#fcn_getuserinputpath_getuserinputpath">fcn_GetUserInputPath_getUserInputPath</a></li>
+        <li><a href="#fcn_getuserinputpath_getuserinputparkinglot">fcn_GetUserInputPath_getUserInputParkingLot</a></li>
       </ul>
     </li>
     <li>
@@ -198,6 +199,16 @@ The function can also start from an existing `startingXY` array, allowing previo
   <figcaption>Fig - The function fcn_GetUserInputPath_getUserInputPath collects interactive user-defined geometry from standard XY axes and GeographicAxes.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
+
+#### fcn_GetUserInputPath_getUserInputParkingLot
+
+`fcn_GetUserInputPath_getUserInputParkingLot` records the areas of a parking lot in one file. It shows a list of the kinds of area, such as the outer boundary, a crosswalk, or a speed bump. The user picks a kind, traces it in the figure with the controls of `fcn_GetUserInputPath_getUserInputPath`, and picks the next one, until pressing "Finish".
+
+```
+pathXY = fcn_GetUserInputPath_getUserInputParkingLot(fileNameLaneBoundaries, figNum);
+```
+
+The file is a MAT-file with one structure, `parkingLotBoundaries`, with one field per traced area, for example `parkingLotBoundaries.parkingLotOuterBoundaries`. It is saved after each area. If the file exists already, its areas are shown and can be edited. The output `pathXY` holds the points of all areas, with a `[NaN NaN]` row between areas.
 
 <a href="#pathplanning_pathtools_getuserinputpath">Back to top</a>
 

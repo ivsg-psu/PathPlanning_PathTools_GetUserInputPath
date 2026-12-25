@@ -231,6 +231,10 @@
 %   % * Fixed bug where aabb mode returned the two clicked corners. Now
 %   %   % returns the closed box, five points, as the header says.
 %   % * Fixed error when the figure already had a legend
+%   % * Fixed bug where a figure with an existing plot lost its title
+% - In fcn_GetUserInputPath_getUserInputParkingLot
+%   % * Finished the function: the user picks and traces the areas of a
+%   %   % parking lot, saved by name in one file. Added automatic tests.
 % - In fcn_GetUserInputPath_updateDrawing
 %   % * Fixed bug where figNum was ignored: now draws in figure figNum
 % - In script_test_fcn_GetUserInputPath_getUserInputPath

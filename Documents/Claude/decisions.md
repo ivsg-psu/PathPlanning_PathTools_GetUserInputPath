@@ -36,3 +36,8 @@ Affects: W002.
 Names, inputs and outputs stay as they are until RepoCensus lists the callers. The bounding-box fix changes an output, so it is tested and ready, and waits for the list.  ← Q003
 Why: other repos may depend on them.
 Affects: W001, W008.
+
+## D006 · 2026-12-24, about 11:20 PM ET · Sean Brennan (clicked in this repo's chat)
+The parking-lot tool saves "All kinds, one file": the person picks a kind from a list, traces it, then picks the next; one file per lot holds each area under the name of its kind; an existing file opens for editing.  ← Q004
+Why: not given.
+Affects: W002.

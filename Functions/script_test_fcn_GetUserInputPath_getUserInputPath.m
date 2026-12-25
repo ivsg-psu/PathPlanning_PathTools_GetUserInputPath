@@ -78,8 +78,8 @@
 %   % * Turned on case 20002 (wrong input type), which needs no clicks
 %   % * Added cases 20011 to 20018, where a timer makes the clicks and key
 %   %   % presses, so that every input type is tested automatically
-%   % * Added BUG cases 90001 to 90003: box from clicked corners, box from
-%   %   % starting points, and a figure that already has a legend
+%   % * Added BUG cases 90001 to 90004: box from clicked corners, box from
+%   %   % starting points, and a figure that already has a legend or a title
 %   % * Renumbered the second case 20005 to 20006
 
 % TO-DO:
@@ -1064,6 +1064,24 @@ assert(strcmp(ax.Legend.Location,'southwest'));
 
 % No extra figure was left behind
 assert(isequal(length(findall(groot,'Type','figure')),NfiguresBefore));
+close(figNum);
+
+%% BUG case: title and subtitle of an existing plot were lost
+figNum = 90004;
+titleString = sprintf('BUG case: title and subtitle of an existing plot were lost');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fig_handle = figure(figNum); clf;
+ax = axes(fig_handle);
+plot(ax,[0 10],[0 10],'b-');
+title(ax,'my title');
+subtitle(ax,'my subtitle');
+
+fcn_INTERNAL_runWithActions(figNum, [], 'path', {'click',[2 5]});
+
+% The figure has its own title and subtitle again
+assert(strcmp(ax.Title.String,'my title'));
+assert(strcmp(ax.Subtitle.String,'my subtitle'));
 close(figNum);
 
 %% Fail conditions

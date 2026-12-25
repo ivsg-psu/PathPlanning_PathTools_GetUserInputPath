@@ -253,6 +253,7 @@ function [pathXY, closedAreaXY] = fcn_GetUserInputPath_getUserInputPath(varargin
 %   %   % returns the closed box, five points, as the header says.
 %   % * Fixed error when the figure already had a legend. The legend is now
 %   %   % made again at the end, and no hidden figure is left behind.
+%   % * Fixed bug where a figure with an existing plot lost its title
 %   % * Corrected the header for figNum, pathXY and closedAreaXY
 
 % TO-DO:
@@ -400,6 +401,10 @@ end
 if flag_priorDataWasPlotted
 	% Save the legend, since the legend made here replaces it
 	savedLegend = fcn_INTERNAL_saveLegend(ax);
+
+	% Save the title and subtitle, since instructions are shown there
+	savedTitle    = ax.Title.String;
+	savedSubtitle = ax.Subtitle.String;
 
 	copiedWindowButtonDownFcn = get(h_fig,'WindowButtonDownFcn');
     copiedWindowKeyPressFcn = get(h_fig,'WindowKeyPressFcn'); 
@@ -1172,6 +1177,10 @@ if ishandle(figNum)
 
         % Put back the legend that was there before, if any
         fcn_INTERNAL_restoreLegend(ax, savedLegend);
+
+        % Put back the title and subtitle
+        ax.Title.String    = savedTitle;
+        ax.Subtitle.String = savedSubtitle;
 
         % Restore Window functions
         set(h_fig,'WindowButtonDownFcn', copiedWindowButtonDownFcn);
