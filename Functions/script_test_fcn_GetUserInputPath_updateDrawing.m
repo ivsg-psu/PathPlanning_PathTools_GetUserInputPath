@@ -21,6 +21,13 @@
 %   % * Changed hLine output type to enable multiple handles and arrays of
 %   %   % handles, to cell type. Allows patch, quivers, etc.
 %   % * Added all test cases for regular and geoplotting
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_GetUserInputPath_updateDrawing
+%   % * Each case now checks that the points are in figure figNum, instead of
+%   %   % checking which figure is current (that can change in hidden runs)
+%   % * Added BUG cases 90001 and 90002: drawing in a figure that is not the
+%   %   % current one
 
 % TO-DO:
 %
@@ -68,7 +75,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PLOT case: non-empty data and empty inputType - defaults to path
 figNum = 10002;
@@ -92,7 +99,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PLOT case: empty data and explicit path inputType
 figNum = 10003;
@@ -116,7 +123,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PLOT case: non-empty data and path inputType
 figNum = 10003;
@@ -140,7 +147,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PLOT case: non-empty data and points inputType
 figNum = 10004;
@@ -164,7 +171,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PLOT case: non-empty data and patch inputType
 figNum = 10005;
@@ -188,7 +195,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PLOT case: non-empty data and patch inputType with fewer than 3 points - produces a line
 figNum = 10006;
@@ -216,7 +223,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PLOT case: non-empty data and aabb inputType
 figNum = 10007;
@@ -240,7 +247,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PLOT case: non-empty data and directedpath inputType
 figNum = 10008;
@@ -265,7 +272,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PLOT case: non-empty data and onesidedsegment inputType
 figNum = 10009;
@@ -290,7 +297,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 
 
@@ -338,7 +345,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT case: non-empty data and empty inputType - defaults to path
 figNum = 20002;
@@ -370,7 +377,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT case: empty data and explicit path inputType
 figNum = 20003;
@@ -402,7 +409,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT case: non-empty data and path inputType
 figNum = 20003;
@@ -438,7 +445,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT case: non-empty data and points inputType
 figNum = 20004;
@@ -474,7 +481,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT case: non-empty data and patch inputType
 figNum = 20005;
@@ -511,7 +518,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT case: non-empty data and patch inputType with fewer than 3 points - produces a line
 figNum = 20006;
@@ -543,7 +550,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT case: non-empty data and aabb inputType
 figNum = 20007;
@@ -576,7 +583,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT case: non-empty data and directedpath inputType
 figNum = 20008;
@@ -612,7 +619,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT case: non-empty data and onesidedsegment inputType
 figNum = 20009;
@@ -649,7 +656,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 
 %% Code demos start here
@@ -703,7 +710,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PREEXISTING PLOT case: non-empty data and empty inputType - defaults to path
 figNum = 30002;
@@ -731,7 +738,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PREEXISTING PLOT case: empty data and explicit path inputType
 figNum = 30003;
@@ -758,7 +765,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PREEXISTING PLOT case: non-empty data and path inputType
 figNum = 30003;
@@ -785,7 +792,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PREEXISTING PLOT case: non-empty data and points inputType
 figNum = 30004;
@@ -812,7 +819,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PREEXISTING PLOT case: non-empty data and patch inputType
 figNum = 30005;
@@ -839,7 +846,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PREEXISTING PLOT case: non-empty data and patch inputType with fewer than 3 points - produces a line
 figNum = 30006;
@@ -870,7 +877,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PREEXISTING PLOT case: non-empty data and aabb inputType
 figNum = 30007;
@@ -897,7 +904,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PREEXISTING PLOT case: non-empty data and directedpath inputType
 figNum = 30008;
@@ -924,7 +931,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% NORMAL PREEXISTING PLOT case: non-empty data and onesidedsegment inputType
 figNum = 30009;
@@ -951,7 +958,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 
 
@@ -1015,7 +1022,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT PREEXISTING case: non-empty data and empty inputType - defaults to path
 figNum = 40002;
@@ -1053,7 +1060,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT PREEXISTING case: empty data and explicit path inputType
 figNum = 40003;
@@ -1093,7 +1100,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT PREEXISTING case: non-empty data and path inputType
 figNum = 40003;
@@ -1138,7 +1145,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT PREEXISTING case: non-empty data and points inputType
 figNum = 40004;
@@ -1183,7 +1190,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT PREEXISTING case: non-empty data and patch inputType
 figNum = 40005;
@@ -1227,7 +1234,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT PREEXISTING case: non-empty data and patch inputType with fewer than 3 points - produces a line
 figNum = 40006;
@@ -1266,7 +1273,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT PREEXISTING case: non-empty data and aabb inputType
 figNum = 40007;
@@ -1308,7 +1315,7 @@ assert(size(hPoints,2)==1);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT PREEXISTING case: non-empty data and directedpath inputType
 figNum = 40008;
@@ -1353,7 +1360,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 %% GEOPLOT PREEXISTING case: non-empty data and onesidedsegment inputType
 figNum = 40009;
@@ -1398,7 +1405,7 @@ assert(size(hPoints,2)==2);
 % User defined
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
 
 
@@ -1466,7 +1473,7 @@ if 1==0
     % User defined
 
     % % Make sure plot opened up
-    % assert(isequal(get(gcf,'Number'),figNum));
+    % fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 
     %% TEST case: testing with geoplot in patch mode
     figNum = 50005;
@@ -1493,7 +1500,7 @@ if 1==0
     % User defined
 
     % % Make sure plot opened up
-    % assert(isequal(get(gcf,'Number'),figNum));
+    % fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
 end
 
 %% Fast Mode Tests
@@ -1699,7 +1706,39 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases - none because this is a plotting fu
 
 % close all;
 
-%% BUG
+%% BUG case: line drawn in the current figure instead of figure figNum
+figNum = 90001;
+titleString = sprintf('BUG case: line drawn in the current figure instead of figure figNum');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+otherFigure = figure(90011); clf;
+set(groot,'CurrentFigure',otherFigure); % The other figure is the current one
+
+pathXY = [1 2; 3 4];
+hPoints = fcn_GetUserInputPath_updateDrawing(pathXY, ('path'), ([]), (figNum));
+
+% Check variable values
+assert(isequal([hPoints.XData(:) hPoints.YData(:)],pathXY));
+
+% Make sure the points are in the right figure, and nothing in the other
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
+assert(isempty(findall(otherFigure,'Type','line')));
+
+%% BUG case: patch and its fill drawn in the current figure instead of figure figNum
+figNum = 90002;
+titleString = sprintf('BUG case: patch and its fill drawn in the current figure instead of figure figNum');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+otherFigure = figure(90012); clf;
+set(groot,'CurrentFigure',otherFigure); % The other figure is the current one
+
+pathXY = [0 0; 1 1; 0 1];
+hPoints = fcn_GetUserInputPath_updateDrawing(pathXY, ('patch'), ([]), (figNum));
+
+% Make sure the line and the fill are both in the right figure
+fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum);
+assert(isequal(get(ancestor(hPoints{2},'figure'),'Number'),figNum));
+assert(isempty(findall(otherFigure,'Type','patch')));
 
 %% Fail conditions
 if 1==0
@@ -1719,3 +1758,13 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_checkFigureOfPoints
+function fcn_INTERNAL_checkFigureOfPoints(hPoints,figNum)
+% Checks that the drawn points are in the figure with number figNum. Some
+% input types return a cell array, with the handle of the points first.
+if iscell(hPoints)
+	hPoints = hPoints{1};
+end
+assert(isequal(get(ancestor(hPoints,'figure'),'Number'),figNum));
+end % Ends fcn_INTERNAL_checkFigureOfPoints

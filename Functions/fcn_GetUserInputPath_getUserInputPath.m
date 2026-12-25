@@ -56,9 +56,9 @@ function [pathXY, closedAreaXY] = fcn_GetUserInputPath_getUserInputPath(varargin
 %
 %      startingXY - initial XY points to use.
 %
-%      figNum - a figure number to plot results. If set to -1,
-%      skips any input checking or debugging, no figures will be generated,
-%      and sets up code to maximize speed.
+%      figNum - the number of the figure to click in. If empty or not given,
+%      a new figure is made. A figure is always needed, so -1 (no figure)
+%      cannot be used here.
 %
 %      inputType - string specifying the drawing/input style. Options are:
 %                  'path'   - default. Displays selected points as connected
@@ -83,10 +83,12 @@ function [pathXY, closedAreaXY] = fcn_GetUserInputPath_getUserInputPath(varargin
 %
 % OUTPUTS:
 %      pathXY: matrix (Nx2) representing the X and Y points that the user
-%      clicked on the map.
+%      clicked on the map. On a map, the columns are latitude and longitude.
+%      In aabb mode: the closed box, a 5x2 matrix whose last point repeats the
+%      first one. If fewer than two corners were selected, only those.
 %
 %      closedAreaXY: legacy output retained for backward compatibility.
-%      This output is currently returned as empty.
+%      In aabb mode: the four corners of the box. Otherwise empty.
 %
 %  EXAMPLES:
 %
@@ -244,6 +246,14 @@ function [pathXY, closedAreaXY] = fcn_GetUserInputPath_getUserInputPath(varargin
 %   % * Minor edits to header comments
 %   % * Now saves Window function calls at start, restores them at end
 %   % * Now saves legend at start, restores it at end
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_GetUserInputPath_getUserInputPath
+%   % * Fixed bug where aabb mode returned the two clicked corners. Now
+%   %   % returns the closed box, five points, as the header says.
+%   % * Fixed error when the figure already had a legend. The legend is now
+%   %   % made again at the end, and no hidden figure is left behind.
+%   % * Corrected the header for figNum, pathXY and closedAreaXY
 
 % TO-DO:
 % - 2026_02_12 by Sean Brennan, sbrennan@psu.edu
@@ -388,17 +398,8 @@ if ~isempty(temp)
 end
 
 if flag_priorDataWasPlotted
-	% Save plotting handles that may be overwritten here
-	h_legend = ax.Legend;
-    flagHasLegend = ~isempty(h_legend);
-
-    if flagHasLegend
-
-        % copy legend to a hidden figure as backup
-        backupFig = figure('Visible','off');
-        copiedLegend = copyobj(h_legend, backupFig);   % copied is the Legend in backupFig
-        axes(ax);    % set axis back to current one
-    end
+	% Save the legend, since the legend made here replaces it
+	savedLegend = fcn_INTERNAL_saveLegend(ax);
 
 	copiedWindowButtonDownFcn = get(h_fig,'WindowButtonDownFcn');
     copiedWindowKeyPressFcn = get(h_fig,'WindowKeyPressFcn'); 
@@ -567,13 +568,13 @@ title({'Click to add points. Right-click inserts gap. Click-drag shifts point or
 	'(-) removes prior point. (d) deletes closest point. (i) inserts point. Press Enter to finish.'});
 
 
-% If in aabb mode, return the final aabb instead of the two raw clicked points
+% If in aabb mode, keep only two opposite corners of the starting points while
+% the user is clicking. The box is built from them when the user is done.
 if strcmp(inputType,'aabb')
-	aabbXY = fcn_INTERNAL_buildaabbFromTwoPoints(pathXY);
+	validPoints = pathXY(~any(isnan(pathXY),2),:);
 
-	if size(aabbXY,1) >= 5
-		pathXY = aabbXY;
-		closedAreaXY = aabbXY(1:end-1,:);
+	if size(validPoints,1) >= 2
+		pathXY = [min(validPoints,[],1); max(validPoints,[],1)];
 	end
 end
 
@@ -597,6 +598,15 @@ hPoints = fcn_GetUserInputPath_updateDrawing(pathXY,(inputType), (hPoints), (fig
 
 uiwait(figNum);    % block until uiresume or figure closed
 
+% If in aabb mode, return the final aabb instead of the two raw clicked
+% points. This must be after the wait, when the user is done clicking.
+if strcmp(inputType,'aabb')
+	pathXY = fcn_INTERNAL_buildaabbFromTwoPoints(pathXY);
+
+	if size(pathXY,1) >= 5
+		closedAreaXY = pathXY(1:end-1,:);
+	end
+end
 
 	function currentPointXY = getCurrentPointXY(src,event) %#ok<INUSD>
 		% Figure out which axis was called?
@@ -1157,21 +1167,11 @@ if ishandle(figNum)
 		close(figNum);
 	else
 
-        % URHERE
-
         % Delete the patch
         delete(hExitPatch);
 
-        if flagHasLegend
-            % restore legend by copying back into original figure/axes
-            restored = copyobj(copiedLegend, h_fig);    % returns Legend in fig
-            % set parent to the original axes if needed
-            restored.Parent = ax;
-        else
-            if ~isempty(ax.Legend)
-                delete(ax.Legend);
-            end
-        end
+        % Put back the legend that was there before, if any
+        fcn_INTERNAL_restoreLegend(ax, savedLegend);
 
         % Restore Window functions
         set(h_fig,'WindowButtonDownFcn', copiedWindowButtonDownFcn);
@@ -1215,6 +1215,58 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_saveLegend
+function savedLegend = fcn_INTERNAL_saveLegend(ax)
+% Saves what is needed to make the legend of the axes again. Returns empty if
+% the axes have no legend. (MATLAB cannot copy a legend without its axes.)
+
+savedLegend = [];
+h_legend = ax.Legend;
+if isempty(h_legend)
+	return;
+end
+
+% The plotted objects listed in the legend, and their labels. PlotChildren is
+% not in MATLAB's documentation, but is the only record of which objects are
+% listed.
+savedLegend.plotObjects = h_legend.PlotChildren(:);
+savedLegend.labels      = h_legend.String(:);
+savedLegend.titleString = h_legend.Title.String;
+
+% AutoUpdate is last, so that it is also put back last
+propertyNames = {'Location','Orientation','NumColumns','Interpreter', ...
+	'FontSize','Box','Visible','ItemHitFcn','AutoUpdate'};
+if strcmp(h_legend.Location,'none')
+	propertyNames = [{'Units','Position'}, propertyNames]; % Placed by hand
+end
+savedLegend.propertyNames  = propertyNames;
+savedLegend.propertyValues = get(h_legend,propertyNames);
+end % Ends fcn_INTERNAL_saveLegend
+
+%% fcn_INTERNAL_restoreLegend
+function fcn_INTERNAL_restoreLegend(ax, savedLegend)
+% Removes the current legend of the axes and makes the saved one again
+
+if ~isempty(ax.Legend)
+	delete(ax.Legend);
+end
+if isempty(savedLegend)
+	return;
+end
+
+% Leave out objects that were deleted in the meantime
+flagsStillThere = isgraphics(savedLegend.plotObjects);
+if ~any(flagsStillThere)
+	return;
+end
+
+h_legend = legend(ax, savedLegend.plotObjects(flagsStillThere), savedLegend.labels(flagsStillThere));
+set(h_legend, savedLegend.propertyNames, savedLegend.propertyValues);
+if ~isempty(savedLegend.titleString)
+	h_legend.Title.String = savedLegend.titleString;
+end
+end % Ends fcn_INTERNAL_restoreLegend
 
 %% fcn_INTERNAL_findNearestPointIndex
 function closestIndex = fcn_INTERNAL_findNearestPointIndex(xlimits, ylimits, pathXY, currentPointXY, threshold)
