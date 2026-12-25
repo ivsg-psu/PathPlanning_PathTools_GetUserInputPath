@@ -1,43 +1,22 @@
 # README_DATA.md
-Last update:  2022-07-08 by S. Brennan
+Last update: 2026-12-25 by S. Brennan (drafted with Claude)
 
-This readme is based on the IVSG README template in the repository: Errata_Tutorials_ReadmeTemplate. The goal of a readme is to guide users by providing information on how to get started, installations, Help and other information about your project. In IVSG, we typically edit markdown files (such as README.md) in Visual Code Studio (vscode) because it allows preview of the markdown. To see the preview in vscode, you can right-click on the editor Tab and select Open Preview (Ctrl+Shift+V) or use the Command Palette (Ctrl+Shift+P) to run the Markdown: Open Preview to the Side command (Ctrl+K V). In general, opening the preview to the side is easier to edit (Ctrl+K V).
+IVSG template: README_DATA v1.0 (2026-11-29)
 
-## Description
+## demoRecordings_GetUserInputPath.mat
 
-Explain what data exists in this area. Your description should explain concisely - in one paragraph - the reasons for the data: what does it contain? why was it saved? who created it? Which codes or methods created the data? when? how is it typically used? when was it last updated? what are the major releases of the data? 
+The clicks that the demos in `DemoScripts/` show, and what the functions returned for them. Made on 2026-12-25 with the functions of this repo; the clicks were made by a timer, not by a person. Because a click lands on a whole screen pixel, the points differ slightly from the round numbers aimed at (2.003 for 2).
 
-For lengthy explanations, use the wiki feature and link to it here at the bottom of the description.
+| Variable | What it holds |
+|---|---|
+| `inputTypeRecordings` | One element per input type, all with the same three clicks |
+| `editRecordings` | One element per action on a path; each holds all the actions up to then |
+| `parkingLotRecording` | Three areas of a made-up parking lot |
 
----
+The first two are structure arrays with the fields `InputType`, `StartingXY` (the points given at the start), `Actions` (one row per action: what was done, and where the mouse was) and `PathXY` (what `fcn_GetUserInputPath_getUserInputPath` returned). `parkingLotRecording` has the fields `Steps` (the area picked, and its clicks), `ParkingLotBoundaries` (what `fcn_GetUserInputPath_getUserInputParkingLot` saved) and `PathXY` (what it returned).
 
-## Getting Started
+**How it is checked:** the test scripts of the two functions replay these clicks and compare the results (cases 20022 and 20008). If a function is changed on purpose so that these cases fail, the recordings must be made again.
 
-* Which file should someone start with to see how the data is used?
+## Other files
 
-### Dependencies
-
-* Codes which use this data?
-* Other data that must be installed?
-* Other codes that are needed to use the data?
-
-### Installing
-
-* The install instructios area should note:
-
-1. what type and version of software is needed? (MATLAB 2021a, ROS Kinetic, Ubuntu 20.04LTS, Windows 11?)
-2. what file to read first?
-3. what code to execute first?
-4. how does one know that the installation worked after unning the code?
-
-* Hopefully, this information is on the main README.md for your code repo.
-
-### Executing program
-* This area should explain how to run the code to see and confirm the data's integrity.
-
----
-## Help
-
-### Documentation
-
-- Tell the user where in the documentation to find information on how to use the data.
+`answersSoFar_GetUserInputPath_demo.mat`, if present, is the demo menu's memory of which demos were shown. It is not part of the repo (it is in `.gitignore`).

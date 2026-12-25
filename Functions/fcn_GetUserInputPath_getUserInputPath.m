@@ -56,9 +56,9 @@ function [pathXY, closedAreaXY] = fcn_GetUserInputPath_getUserInputPath(varargin
 %
 %      startingXY - initial XY points to use.
 %
-%      figNum - a figure number to plot results. If set to -1,
-%      skips any input checking or debugging, no figures will be generated,
-%      and sets up code to maximize speed.
+%      figNum - the number of the figure to click in. If empty or not given,
+%      a new figure is made. A figure is always needed, so -1 (no figure)
+%      cannot be used here.
 %
 %      inputType - string specifying the drawing/input style. Options are:
 %                  'path'   - default. Displays selected points as connected
@@ -83,10 +83,12 @@ function [pathXY, closedAreaXY] = fcn_GetUserInputPath_getUserInputPath(varargin
 %
 % OUTPUTS:
 %      pathXY: matrix (Nx2) representing the X and Y points that the user
-%      clicked on the map.
+%      clicked on the map. On a map, the columns are latitude and longitude.
+%      In aabb mode: the closed box, a 5x2 matrix whose last point repeats the
+%      first one. If fewer than two corners were selected, only those.
 %
 %      closedAreaXY: legacy output retained for backward compatibility.
-%      This output is currently returned as empty.
+%      In aabb mode: the four corners of the box. Otherwise empty.
 %
 %  EXAMPLES:
 %
@@ -244,6 +246,23 @@ function [pathXY, closedAreaXY] = fcn_GetUserInputPath_getUserInputPath(varargin
 %   % * Minor edits to header comments
 %   % * Now saves Window function calls at start, restores them at end
 %   % * Now saves legend at start, restores it at end
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_GetUserInputPath_getUserInputPath
+%   % * Fixed bug where aabb mode returned the two clicked corners. Now
+%   %   % returns the closed box, five points, as the header says.
+%   % * Fixed error when the figure already had a legend. The legend is now
+%   %   % made again at the end, and no hidden figure is left behind.
+%   % * Fixed bug where a figure with an existing plot lost its title
+%   % * Corrected the header for figNum, pathXY and closedAreaXY
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_GetUserInputPath_getUserInputPath
+%   % * Replaced fcn_DebugTools_breakArrayByNans with an internal function,
+%   %   % so that DebugTools is not needed
+%   % * Fixed bug where a click could land in the wrong place, or be lost,
+%   %   % when another figure was the current one: the mouse position and
+%   %   % the limits were read from gca. Now always from the axes clicked in.
 
 % TO-DO:
 % - 2026_02_12 by Sean Brennan, sbrennan@psu.edu
@@ -378,7 +397,10 @@ h_fig = figure(figNum);
 % For debugging
 warning('backtrace','on');
 
-ax = gca;
+ax = get(h_fig,'CurrentAxes');
+if isempty(ax)
+	ax = axes('Parent',h_fig);
+end
 
 % Check for children
 flag_priorDataWasPlotted = 0; % No prior data exists
@@ -388,17 +410,12 @@ if ~isempty(temp)
 end
 
 if flag_priorDataWasPlotted
-	% Save plotting handles that may be overwritten here
-	h_legend = ax.Legend;
-    flagHasLegend = ~isempty(h_legend);
+	% Save the legend, since the legend made here replaces it
+	savedLegend = fcn_INTERNAL_saveLegend(ax);
 
-    if flagHasLegend
-
-        % copy legend to a hidden figure as backup
-        backupFig = figure('Visible','off');
-        copiedLegend = copyobj(h_legend, backupFig);   % copied is the Legend in backupFig
-        axes(ax);    % set axis back to current one
-    end
+	% Save the title and subtitle, since instructions are shown there
+	savedTitle    = ax.Title.String;
+	savedSubtitle = ax.Subtitle.String;
 
 	copiedWindowButtonDownFcn = get(h_fig,'WindowButtonDownFcn');
     copiedWindowKeyPressFcn = get(h_fig,'WindowKeyPressFcn'); 
@@ -440,7 +457,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected path');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.-', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected path');
@@ -453,7 +470,7 @@ switch inputType
 				'MarkerSize',20, ...
 				'DisplayName','User selected points');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.', ...
 				'MarkerSize',20, ...
 				'DisplayName','User selected points');
@@ -466,7 +483,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected patch');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.-', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected patch');
@@ -479,7 +496,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected aabb');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.-', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected aabb');
@@ -492,7 +509,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected directed path');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected directed path');
@@ -505,7 +522,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected one-sided segment');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.-', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected one-sided segment');
@@ -540,7 +557,7 @@ if flag_isGeoPlot
 		'LineWidth',6, ...
 		'DisplayName','Click Here To Exit');
 else
-	hExitPatch = patch('XData',nan, ...
+	hExitPatch = patch(ax, 'XData',nan, ...
 		'YData',nan, ...
 		'FaceColor',[0 0 1], ...
 		'DisplayName','Click Here To Exit');
@@ -563,17 +580,17 @@ set(h_fig, ...
 	'WindowButtonMotionFcn', @onMouseMove, ...
 	'WindowButtonUpFcn',   @onButtonUp);
 
-title({'Click to add points. Right-click inserts gap. Click-drag shifts point or moves axis.', ...
+title(ax, {'Click to add points. Right-click inserts gap. Click-drag shifts point or moves axis.', ...
 	'(-) removes prior point. (d) deletes closest point. (i) inserts point. Press Enter to finish.'});
 
 
-% If in aabb mode, return the final aabb instead of the two raw clicked points
+% If in aabb mode, keep only two opposite corners of the starting points while
+% the user is clicking. The box is built from them when the user is done.
 if strcmp(inputType,'aabb')
-	aabbXY = fcn_INTERNAL_buildaabbFromTwoPoints(pathXY);
+	validPoints = pathXY(~any(isnan(pathXY),2),:);
 
-	if size(aabbXY,1) >= 5
-		pathXY = aabbXY;
-		closedAreaXY = aabbXY(1:end-1,:);
+	if size(validPoints,1) >= 2
+		pathXY = [min(validPoints,[],1); max(validPoints,[],1)];
 	end
 end
 
@@ -587,7 +604,7 @@ end
 hPoints = fcn_INTERNAL_checkHandlePoints(inputType,hPoints);
 
 % For zooming, keep track of handle limits by storeing initial limits
-s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 
 setappdata(figNum,'HoldPanState',s);
 
@@ -597,18 +614,20 @@ hPoints = fcn_GetUserInputPath_updateDrawing(pathXY,(inputType), (hPoints), (fig
 
 uiwait(figNum);    % block until uiresume or figure closed
 
+% If in aabb mode, return the final aabb instead of the two raw clicked
+% points. This must be after the wait, when the user is done clicking.
+if strcmp(inputType,'aabb')
+	pathXY = fcn_INTERNAL_buildaabbFromTwoPoints(pathXY);
 
-	function currentPointXY = getCurrentPointXY(src,event) %#ok<INUSD>
-		% Figure out which axis was called?
-		tempHandle = hittest(src);                    % graphics object under pointer (may be [] or the axes/line/etc.)
-		tempAxisHandle = ancestor(tempHandle,'axes');
+	if size(pathXY,1) >= 5
+		closedAreaXY = pathXY(1:end-1,:);
+	end
+end
 
-		if isempty(tempAxisHandle)
-			tempAxisHandle = gca;
-		end
-
-		% Gets current cursor point in the current axes coordinate order.
-		currentPoint = get(tempAxisHandle,'CurrentPoint');
+	function currentPointXY = getCurrentPointXY(~,~)
+		% Gets the cursor point in the coordinates of the axes being clicked
+		% in. Never use gca here: another figure may be the current one.
+		currentPoint = get(ax,'CurrentPoint');
 		currentPointXY = currentPoint(1,1:2);
 	end
 
@@ -665,7 +684,7 @@ uiwait(figNum);    % block until uiresume or figure closed
 		end
 
 		sel = get(h_fig,'SelectionType');    % 'normal' left, 'alt' right, 'open' double
-		subtitle(sprintf('Sel: %s',sel));
+		subtitle(ax, sprintf('Sel: %s',sel));
 
 		currentPointXY = getCurrentPointXY(src,event);
 		x = currentPointXY(1);
@@ -678,7 +697,7 @@ uiwait(figNum);    % block until uiresume or figure closed
 		end
 
 		% Axis may have changed if user clicks zoom +, so check again
-		s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+		s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 		if all(x>s.startXLim) || all(x<s.startXLim) || all(y>s.startYLim) || all(y<s.startYLim)
 			return;
 		end
@@ -694,7 +713,7 @@ uiwait(figNum);    % block until uiresume or figure closed
 			s.startPoint = currentPointXY;
 
 			% Get current axis limits
-			s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+			s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 
 			% Check whether the click is close to an existing point
 			closestIndex = fcn_INTERNAL_findNearestPointIndex( ...
@@ -741,7 +760,7 @@ uiwait(figNum);    % block until uiresume or figure closed
 			return;
 		end
 
-		subtitle(['(X,Y) = (', num2str(currentPointXY(1)), ', ',num2str(currentPointXY(2)), ')']);
+		subtitle(ax, ['(X,Y) = (', num2str(currentPointXY(1)), ', ',num2str(currentPointXY(2)), ')']);
 
 
 		% If mouse is not down, only update coordinate display.
@@ -787,7 +806,7 @@ uiwait(figNum);    % block until uiresume or figure closed
 				newLatitudeLimits  = s.startXLim - dLat;
 				newLongitudeLimits = s.startYLim - dLon;
 
-				geolimits(newLatitudeLimits,newLongitudeLimits);
+				geolimits(ax,newLatitudeLimits,newLongitudeLimits);
 			else
 				dx = currentPointXY(1) - s.startPoint(1);
 				dy = currentPointXY(2) - s.startPoint(2);
@@ -869,7 +888,7 @@ uiwait(figNum);    % block until uiresume or figure closed
 			end
 
 			% Axis may have changed if user clicks zoom +, so check again
-			s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+			s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 			setappdata(figNum,'HoldPanState',s);
 			if all(x>s.startXLim) || all(x<s.startXLim) || all(y>s.startYLim) || all(y<s.startYLim)
 				return;
@@ -1008,7 +1027,7 @@ uiwait(figNum);    % block until uiresume or figure closed
 					else
 						% Break path into subpaths because snap/insertion cannot work
 						% directly across [NaN NaN] separator rows.
-						cellArrayOfSubPathIndices = fcn_DebugTools_breakArrayByNans(pathXY,-1);
+						cellArrayOfSubPathIndices = fcn_INTERNAL_findSubPathIndices(pathXY);
 
 						nearestDistance = inf;
 						first_path_point_index = [];
@@ -1117,7 +1136,7 @@ uiwait(figNum);    % block until uiresume or figure closed
 
 				% Get current axis limits
 				s = getappdata(figNum,'HoldPanState');
-				s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+				s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 
 				%%%%%%%%%%%%%
 				% FORMAT:
@@ -1157,21 +1176,15 @@ if ishandle(figNum)
 		close(figNum);
 	else
 
-        % URHERE
-
         % Delete the patch
         delete(hExitPatch);
 
-        if flagHasLegend
-            % restore legend by copying back into original figure/axes
-            restored = copyobj(copiedLegend, h_fig);    % returns Legend in fig
-            % set parent to the original axes if needed
-            restored.Parent = ax;
-        else
-            if ~isempty(ax.Legend)
-                delete(ax.Legend);
-            end
-        end
+        % Put back the legend that was there before, if any
+        fcn_INTERNAL_restoreLegend(ax, savedLegend);
+
+        % Put back the title and subtitle
+        ax.Title.String    = savedTitle;
+        ax.Subtitle.String = savedSubtitle;
 
         % Restore Window functions
         set(h_fig,'WindowButtonDownFcn', copiedWindowButtonDownFcn);
@@ -1215,6 +1228,58 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_saveLegend
+function savedLegend = fcn_INTERNAL_saveLegend(ax)
+% Saves what is needed to make the legend of the axes again. Returns empty if
+% the axes have no legend. (MATLAB cannot copy a legend without its axes.)
+
+savedLegend = [];
+h_legend = ax.Legend;
+if isempty(h_legend)
+	return;
+end
+
+% The plotted objects listed in the legend, and their labels. PlotChildren is
+% not in MATLAB's documentation, but is the only record of which objects are
+% listed.
+savedLegend.plotObjects = h_legend.PlotChildren(:);
+savedLegend.labels      = h_legend.String(:);
+savedLegend.titleString = h_legend.Title.String;
+
+% AutoUpdate is last, so that it is also put back last
+propertyNames = {'Location','Orientation','NumColumns','Interpreter', ...
+	'FontSize','Box','Visible','ItemHitFcn','AutoUpdate'};
+if strcmp(h_legend.Location,'none')
+	propertyNames = [{'Units','Position'}, propertyNames]; % Placed by hand
+end
+savedLegend.propertyNames  = propertyNames;
+savedLegend.propertyValues = get(h_legend,propertyNames);
+end % Ends fcn_INTERNAL_saveLegend
+
+%% fcn_INTERNAL_restoreLegend
+function fcn_INTERNAL_restoreLegend(ax, savedLegend)
+% Removes the current legend of the axes and makes the saved one again
+
+if ~isempty(ax.Legend)
+	delete(ax.Legend);
+end
+if isempty(savedLegend)
+	return;
+end
+
+% Leave out objects that were deleted in the meantime
+flagsStillThere = isgraphics(savedLegend.plotObjects);
+if ~any(flagsStillThere)
+	return;
+end
+
+h_legend = legend(ax, savedLegend.plotObjects(flagsStillThere), savedLegend.labels(flagsStillThere));
+set(h_legend, savedLegend.propertyNames, savedLegend.propertyValues);
+if ~isempty(savedLegend.titleString)
+	h_legend.Title.String = savedLegend.titleString;
+end
+end % Ends fcn_INTERNAL_restoreLegend
 
 %% fcn_INTERNAL_findNearestPointIndex
 function closestIndex = fcn_INTERNAL_findNearestPointIndex(xlimits, ylimits, pathXY, currentPointXY, threshold)
@@ -1289,6 +1354,22 @@ if ~isempty(currentSubPath)
 end
 
 end % Ends fcn_INTERNAL_splitPathByNaNs
+
+%% fcn_INTERNAL_findSubPathIndices
+function subPathIndices = fcn_INTERNAL_findSubPathIndices(pathXY)
+% Finds the row numbers of each subpath, the parts between NaN rows. For
+% example, 5 rows with NaN in row 3 give {[1;2], [4;5]}.
+
+rowIsPoint = ~any(isnan(pathXY),2);
+changes = diff([false; rowIsPoint; false]); % 1 where a subpath starts, -1 just after it ends
+startRows = find(changes==1);
+endRows   = find(changes==-1)-1;
+
+subPathIndices = cell(1,length(startRows));
+for ith_subpath = 1:length(startRows)
+	subPathIndices{ith_subpath} = (startRows(ith_subpath):endRows(ith_subpath))';
+end
+end % Ends fcn_INTERNAL_findSubPathIndices
 
 %% fcn_INTERNAL_buildaabbFromTwoPoints
 function aabbXY = fcn_INTERNAL_buildaabbFromTwoPoints(pathXY)
@@ -1450,9 +1531,9 @@ end
 end % Ends fcn_INTERNAL_checkHandlePoints
 
 %% fcn_INTERNAL_fillAxisLimits
-function s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot)
+function s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax)
 if flag_isGeoPlot
-	[latlimOut,lonlimOut] = geolimits;
+	[latlimOut,lonlimOut] = geolimits(ax);
 
 	% In GeographicAxes, pathXY is stored as [Latitude Longitude].
 	% Therefore, startXLim corresponds to the first column latitude,
@@ -1460,7 +1541,6 @@ if flag_isGeoPlot
 	s.startXLim = latlimOut;
 	s.startYLim = lonlimOut;
 else
-	ax = gca;
 	s.startXLim = ax.XLim;
 	s.startYLim = ax.YLim;
 end

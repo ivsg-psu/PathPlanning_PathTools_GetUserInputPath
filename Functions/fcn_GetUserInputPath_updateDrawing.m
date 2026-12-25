@@ -44,9 +44,9 @@ function hPoints = fcn_GetUserInputPath_updateDrawing(pathXY, varargin)
 %      hPoints - a handle to existing plot of the points. If empty, the
 %      function creates and returns the handle
 %
-%      figNum - a figure number to plot results. If set to -1,
-%      skips any input checking or debugging, no figures will be generated,
-%      and sets up code to maximize speed.
+%      figNum - the number of the figure to draw in. If empty or not given,
+%      draws in the current axes. If set to -1, skips any input checking or
+%      debugging to maximize speed, and draws in the current axes.
 %
 % OUTPUTS:
 %
@@ -74,6 +74,12 @@ function hPoints = fcn_GetUserInputPath_updateDrawing(pathXY, varargin)
 %   % * Fixed bug in fcn_INTERNAL_updateLineObject where the handle wasn't
 %   %   % being deleted correctly for the secondary objects.
 %   % * Fixed bug in several functions where handle indexing was wrong.
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_GetUserInputPath_updateDrawing
+%   % * Fixed bug where figNum was ignored: the points were drawn in the
+%   %   % current figure. Now draws in figure figNum.
+%   % * Corrected the header: with figNum = -1 the points are still drawn
 
 
 % TO-DO:
@@ -165,18 +171,13 @@ end
 
 % Does user want to specify the figure number?
 flag_do_plots = 1; % Default is to show plots
-figNum = []; %#ok<NASGU>
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
+figNum = []; % Default is to draw in the current axes
+if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     temp = varargin{end};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp; %#ok<NASGU>
+        figNum = temp;
     end
 end
-
-% if isempty(figNum)
-% 	temp = figure;
-% 	figNum = get(temp,'Number');
-% end
 
 
 validInputTypes = {'path','points','patch', 'aabb','directedpath','onesidedsegment'};
@@ -198,7 +199,19 @@ end
 % For debugging
 warning('backtrace','on');
 
-ax = gca;
+% Which axes to draw in? Use the current axes of figure figNum, or the
+% current axes if no figure number was given.
+if isempty(figNum)
+	ax = gca;
+else
+	if ~ishandle(figNum)
+		figure(figNum); % Only when needed, since this brings the figure to the front
+	end
+	ax = get(figNum,'CurrentAxes');
+	if isempty(ax)
+		ax = axes('Parent',figNum);
+	end
+end
 
 flag_isGeoPlot = isa(ax,'matlab.graphics.axis.GeographicAxes');
 hold(ax, 'on')
@@ -219,7 +232,7 @@ if ~iscell(hPoints) && (isempty(hPoints) || ~ishandle(hPoints))
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected path');
             else
-                hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+                hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
                     'r.-', ...
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected path');
@@ -232,7 +245,7 @@ if ~iscell(hPoints) && (isempty(hPoints) || ~ishandle(hPoints))
                     'MarkerSize',20, ...
                     'DisplayName','User selected points');
             else
-                hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+                hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
                     'r.', ...
                     'MarkerSize',20, ...
                     'DisplayName','User selected points');
@@ -245,7 +258,7 @@ if ~iscell(hPoints) && (isempty(hPoints) || ~ishandle(hPoints))
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected patch');
             else
-                hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+                hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
                     'r.-', ...
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected patch');
@@ -265,7 +278,7 @@ if ~iscell(hPoints) && (isempty(hPoints) || ~ishandle(hPoints))
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected aabb');
             else
-                hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+                hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
                     'r.-', ...
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected aabb');
@@ -278,7 +291,7 @@ if ~iscell(hPoints) && (isempty(hPoints) || ~ishandle(hPoints))
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected directed path');
             else
-                hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+                hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
                     'r.', ...
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected directed path');
@@ -298,7 +311,7 @@ if ~iscell(hPoints) && (isempty(hPoints) || ~ishandle(hPoints))
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected one-sided segment');
             else
-                hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+                hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
                     'r.-', ...
                     'MarkerFaceColor','r', ...
                     'DisplayName','User selected one-sided segment');
@@ -502,7 +515,7 @@ for ith_subpath = 1:NsubPaths
 
         else
             % Normal XY axes case
-            hPatchObjects(ith_subpath) = patch('XData',thisPatchXY(:,1), ...
+            hPatchObjects(ith_subpath) = patch(ax, 'XData',thisPatchXY(:,1), ...
                 'YData',thisPatchXY(:,2), ...
                 'FaceColor','red', ...
                 'FaceAlpha',0.2, ...

@@ -72,6 +72,22 @@
 % - In script_test_fcn_GetUserInputPath_getUserInputPath
 %   % * Added Case 10014 to debug zoom in and zoom out bug in geoplotting
 %   % * Added Case 10016 to debug passing of plot with prior existing data
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_GetUserInputPath_getUserInputPath
+%   % * Turned on case 20002 (wrong input type), which needs no clicks
+%   % * Added cases 20011 to 20018, where a timer makes the clicks and key
+%   %   % presses, so that every input type is tested automatically
+%   % * Added BUG cases 90001 to 90004: box from clicked corners, box from
+%   %   % starting points, and a figure that already has a legend or a title
+%   % * Renumbered the second case 20005 to 20006
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_GetUserInputPath_getUserInputPath
+%   % * Added cases 20019 to 20022: a box given back as starting points,
+%   %   % inserting in one of several subpaths, dragging a point, and the
+%   %   % recorded clicks that the demos show
+%   % * Added BUG case 90005: another figure is the current one
 
 % TO-DO:
 %
@@ -580,26 +596,195 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Test figures start with 2
 
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: invalid inputType throws error
+figNum = 20002;
+titleString = sprintf('TEST case: invalid inputType throws error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+startingXY = [];
+
+try
+	fcn_GetUserInputPath_getUserInputPath((startingXY),(figNum),'invalid_input_type');
+	error('Test failed: invalid inputType did not throw an error.');
+catch ME
+	assert(contains(ME.message,'inputType must be one of'));
+end
+close(figNum);
+
+%% TEST case: path from clicks, with a right-click gap
+figNum = 20011;
+titleString = sprintf('TEST case: path from clicks, with a right-click gap');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+actions = {'click',[2 2]; 'click',[5 3]; 'rightclick',[5 5]; 'click',[7 7]};
+pathXY = fcn_INTERNAL_runWithActions(figNum, [], 'path', actions);
+
+% Check variable types, sizes and values
+assert(isnumeric(pathXY));
+assert(isequal(size(pathXY),[4 2]));
+assert(all(isnan(pathXY(3,:))));
+assert(max(abs(pathXY([1 2 4],:)-[2 2; 5 3; 7 7]),[],'all')<0.05);
+
+% The figure had no plot before, so it is closed at the end
+assert(~ishandle(figNum));
+
+%% TEST case: points from clicks
+figNum = 20012;
+titleString = sprintf('TEST case: points from clicks');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+actions = {'click',[2 2]; 'click',[5 3]};
+pathXY = fcn_INTERNAL_runWithActions(figNum, [], 'points', actions);
+
+% Check variable sizes and values
+assert(isequal(size(pathXY),[2 2]));
+assert(max(abs(pathXY-[2 2; 5 3]),[],'all')<0.05);
+
+%% TEST case: patch from clicks
+figNum = 20013;
+titleString = sprintf('TEST case: patch from clicks');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+actions = {'click',[2 2]; 'click',[5 3]; 'click',[4 8]};
+pathXY = fcn_INTERNAL_runWithActions(figNum, [], 'patch', actions);
+
+% Check variable sizes and values
+assert(isequal(size(pathXY),[3 2]));
+assert(max(abs(pathXY-[2 2; 5 3; 4 8]),[],'all')<0.05);
+
+%% TEST case: directedpath from clicks
+figNum = 20014;
+titleString = sprintf('TEST case: directedpath from clicks');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+actions = {'click',[2 2]; 'click',[5 3]; 'click',[4 8]};
+pathXY = fcn_INTERNAL_runWithActions(figNum, [], 'directedpath', actions);
+
+% Check variable sizes and values
+assert(isequal(size(pathXY),[3 2]));
+assert(max(abs(pathXY-[2 2; 5 3; 4 8]),[],'all')<0.05);
+
+%% TEST case: onesidedsegment from clicks, third click moves the second point
+figNum = 20015;
+titleString = sprintf('TEST case: onesidedsegment from clicks, third click moves the second point');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+actions = {'click',[1 1]; 'click',[5 1]; 'click',[8 8]};
+pathXY = fcn_INTERNAL_runWithActions(figNum, [], 'onesidedsegment', actions);
+
+% Check variable sizes and values
+assert(isequal(size(pathXY),[2 2]));
+assert(max(abs(pathXY-[1 1; 8 8]),[],'all')<0.05);
+
+%% TEST case: keys remove, insert and delete points
+figNum = 20016;
+titleString = sprintf('TEST case: keys remove, insert and delete points');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+startingXY = [1 1; 9 1; 9 9];
+actions = {...
+	'hyphen',[5 5]; ... % Removes the last point, [9 9]
+	'i',[5 1.5]; ...    % Inserts a point between the two that are left
+	'd',[9 1.2]};       % Deletes the closest point, [9 1]
+pathXY = fcn_INTERNAL_runWithActions(figNum, startingXY, 'path', actions);
+
+% Check variable sizes and values
+assert(isequal(size(pathXY),[2 2]));
+assert(max(abs(pathXY-[1 1; 5 1.5]),[],'all')<0.05);
+
+%% TEST case: path from clicks on a map
+figNum = 20017;
+titleString = sprintf('TEST case: path from clicks on a map');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+actions = {'click',[40.793 -77.866]; 'click',[40.797 -77.864]};
+pathXY = fcn_INTERNAL_runWithActions(figNum, [], 'path', actions);
+
+% Check variable sizes and values: rows are [Latitude Longitude]
+assert(isequal(size(pathXY),[2 2]));
+assert(max(abs(pathXY-[40.793 -77.866; 40.797 -77.864]),[],'all')<0.0002);
+
+%% TEST case: starting points come back unchanged when nothing is clicked
+figNum = 20018;
+titleString = sprintf('TEST case: starting points come back unchanged when nothing is clicked');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+startingXY = [1 1; 4 2; nan nan; 6 6; 8 7];
+inputTypes = {'path','points','patch','directedpath','onesidedsegment'};
+for ith_type = 1:length(inputTypes)
+	pathXY = fcn_INTERNAL_runWithActions(figNum, startingXY, inputTypes{ith_type}, cell(0,2));
+	assert(isequaln(pathXY,startingXY));
+end
+
+%% TEST case: a returned box can be given back as starting points
+figNum = 20019;
+titleString = sprintf('TEST case: a returned box can be given back as starting points');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The HandTrace repo stores the box and gives it back the next time. It may
+% also have boxes stored as two corners, from before 2026_12_24.
+boxXY = [2 3; 6 3; 6 8; 2 8; 2 3];
+pathXY = fcn_INTERNAL_runWithActions(figNum, boxXY, 'aabb', cell(0,2));
+assert(isequal(pathXY,boxXY));
+pathXY = fcn_INTERNAL_runWithActions(figNum, [6 3; 2 8], 'aabb', cell(0,2));
+assert(isequal(pathXY,boxXY));
+
+% Both also draw the same box
+figure(figNum); clf;
+hPoints = fcn_GetUserInputPath_updateDrawing(boxXY, ('aabb'), ([]), (figNum));
+assert(isequal([hPoints.XData(:) hPoints.YData(:)],boxXY));
+hPoints = fcn_GetUserInputPath_updateDrawing([6 3; 2 8], ('aabb'), ([]), (figNum));
+assert(isequal([hPoints.XData(:) hPoints.YData(:)],boxXY));
+
+%% TEST case: insert key puts a point in the nearest of several subpaths
+figNum = 20020;
+titleString = sprintf('TEST case: insert key puts a point in the nearest of several subpaths');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+startingXY = [1 1; 4 1; nan nan; 1 8; 5 8; 9 8];
+pathXY = fcn_INTERNAL_runWithActions(figNum, startingXY, 'path', {'i',[7 7.5]});
+
+% Check variable sizes and values: the new point is between rows 5 and 6
+assert(isequal(size(pathXY),[7 2]));
+assert(isequaln(pathXY([1:5 7],:),startingXY));
+assert(max(abs(pathXY(6,:)-[7 7.5]))<0.05);
+
+%% TEST case: dragging a point moves it
+figNum = 20021;
+titleString = sprintf('TEST case: dragging a point moves it');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+startingXY = [1 1; 5 5; 9 1];
+pathXY = fcn_INTERNAL_runWithActions(figNum, startingXY, 'path', {'drag',[5 5 6 8]});
+
+% Check variable sizes and values: only the second point has moved
+assert(isequal(size(pathXY),[3 2]));
+assert(isequal(pathXY([1 3],:),startingXY([1 3],:)));
+assert(max(abs(pathXY(2,:)-[6 8]))<0.05);
+
+%% TEST case: the recorded clicks of the demos still give the recorded points
+figNum = 20022;
+titleString = sprintf('TEST case: the recorded clicks of the demos still give the recorded points');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The demos in DemoScripts draw these recordings (see Data/README_DATA.md)
+dataFolder = fullfile(fileparts(fileparts(which('fcn_GetUserInputPath_getUserInputPath'))),'Data');
+recorded = load(fullfile(dataFolder,'demoRecordings_GetUserInputPath.mat'));
+allRecordings = [recorded.inputTypeRecordings(:); recorded.editRecordings(:)];
+for ith_recording = 1:length(allRecordings)
+	thisRecording = allRecordings(ith_recording);
+	pathXY = fcn_INTERNAL_runWithActions(figNum, thisRecording.StartingXY, thisRecording.InputType, thisRecording.Actions);
+	assert(isequal(isnan(pathXY),isnan(thisRecording.PathXY)));
+	assert(max(abs(pathXY-thisRecording.PathXY),[],'all','omitnan')<0.05);
+end
+
+%% TEST cases that need a person to click
 % Commented out since automatic testing will not work with manual inputs
 if 1==0
-
-    %% TEST case: invalid inputType throws error
-    figNum = 20002;
-    titleString = sprintf('TEST case: invalid inputType throws error');
-    fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-    figure(figNum); clf;
-
-    startingXY = [];
-
-    try
-    	fcn_GetUserInputPath_getUserInputPath((startingXY),(figNum),'invalid_input_type');
-    	error('Test failed: invalid inputType did not throw an error.');
-    catch ME
-    	assert(contains(ME.message,'inputType must be one of'));
-    end
-    close(figNum);
-    close all;
-    fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
     %% TEST case: testing with geoplot in patch mode
     figNum = 20004;
@@ -665,7 +850,7 @@ if 1==0
     % assert(isequal(get(gcf,'Number'),figNum));
 
     %% TEST case: testing with geoplot in aabb mode
-    figNum = 20005;
+    figNum = 20006;
     titleString = sprintf('TEST case: geoplot in aabb mode');
     fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
     figure(figNum); clf;
@@ -895,7 +1080,105 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases - none because this is a plotting fu
 
 % close all;
 
-%% BUG
+%% BUG case: aabb returned the two clicked corners instead of the box
+figNum = 90001;
+titleString = sprintf('BUG case: aabb returned the two clicked corners instead of the box');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+actions = {'click',[7 2]; 'click',[3 6]};
+[pathXY, closedAreaXY] = fcn_INTERNAL_runWithActions(figNum, [], 'aabb', actions);
+
+% Check variable sizes and values: a closed box, five points
+assert(isequal(size(pathXY),[5 2]));
+assert(max(abs(pathXY-[3 2; 7 2; 7 6; 3 6; 3 2]),[],'all')<0.05);
+assert(isequal(closedAreaXY,pathXY(1:4,:)));
+
+%% BUG case: aabb with starting points was no longer a box after a click
+figNum = 90002;
+titleString = sprintf('BUG case: aabb with starting points was no longer a box after a click');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The click moves the second corner, from [4 4] to [8 9]
+startingXY = [2 2; 4 4];
+pathXY = fcn_INTERNAL_runWithActions(figNum, startingXY, 'aabb', {'click',[8 9]});
+
+% Check variable sizes and values: a closed box, five points
+assert(isequal(size(pathXY),[5 2]));
+assert(max(abs(pathXY-[2 2; 8 2; 8 9; 2 9; 2 2]),[],'all')<0.05);
+
+%% BUG case: error when the figure already had a legend
+figNum = 90003;
+titleString = sprintf('BUG case: error when the figure already had a legend');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Make a figure with two lines and a legend that shows only one of them
+fig_handle = figure(figNum); clf;
+ax = axes(fig_handle);
+hold(ax,'on');
+plot(ax,[0 10],[0 10],'b-','DisplayName','not in the legend');
+hLine = plot(ax,[0 10],[10 0],'k-','DisplayName','earlier line');
+legend(ax,hLine,'Location','southwest');
+NfiguresBefore = length(findall(groot,'Type','figure'));
+
+pathXY = fcn_INTERNAL_runWithActions(figNum, [], 'path', {'click',[2 5]; 'click',[5 3]});
+
+% Check variable values
+assert(max(abs(pathXY-[2 5; 5 3]),[],'all')<0.05);
+
+% The figure is still there, with its own lines and its own legend
+assert(ishandle(figNum));
+assert(isequal(length(findall(ax,'Type','line')),2));
+assert(isequal(ax.Legend.String,{'earlier line'}));
+assert(strcmp(ax.Legend.Location,'southwest'));
+
+% No extra figure was left behind
+assert(isequal(length(findall(groot,'Type','figure')),NfiguresBefore));
+close(figNum);
+
+%% BUG case: title and subtitle of an existing plot were lost
+figNum = 90004;
+titleString = sprintf('BUG case: title and subtitle of an existing plot were lost');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fig_handle = figure(figNum); clf;
+ax = axes(fig_handle);
+plot(ax,[0 10],[0 10],'b-');
+title(ax,'my title');
+subtitle(ax,'my subtitle');
+
+fcn_INTERNAL_runWithActions(figNum, [], 'path', {'click',[2 5]});
+
+% The figure has its own title and subtitle again
+assert(strcmp(ax.Title.String,'my title'));
+assert(strcmp(ax.Subtitle.String,'my subtitle'));
+close(figNum);
+
+%% BUG case: wrong location when another figure is the current one
+figNum = 90005;
+titleString = sprintf('BUG case: wrong location when another figure is the current one');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Another figure, with other limits, becomes the current one during clicking
+otherFigure = figure(90015); clf;
+otherAxes = axes(otherFigure);
+xlim(otherAxes,[0 1]);
+ylim(otherAxes,[0 1]);
+
+actions = {'otherFigure',[5 5]; 'click',[2 2]; 'click',[8 2]; 'i',[5 3]; 'drag',[8 2 8 6]};
+pathXY = fcn_INTERNAL_runWithActions(figNum, [], 'path', actions);
+assert(isequal(size(pathXY),[3 2]));
+assert(max(abs(pathXY-[2 2; 5 3; 8 6]),[],'all')<0.05);
+
+% The same on a map
+actions = {'otherFigure',[40.795 -77.865]; 'click',[40.793 -77.866]; 'click',[40.797 -77.864]};
+pathXY = fcn_INTERNAL_runWithActions(figNum, [], 'path', actions);
+assert(isequal(size(pathXY),[2 2]));
+assert(max(abs(pathXY-[40.793 -77.866; 40.797 -77.864]),[],'all')<0.0002);
+
+% Nothing was drawn or changed in the other figure
+assert(isempty(otherAxes.Children));
+assert(isequal([otherAxes.XLim otherAxes.YLim],[0 1 0 1]));
+close(otherFigure);
 
 %% Fail conditions
 if 1==0
@@ -915,3 +1198,119 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_runWithActions
+function [pathXY, closedAreaXY] = fcn_INTERNAL_runWithActions(figNum, startingXY, inputType, actions)
+% Runs the function while a timer clicks and presses keys, as a person would
+%
+% actions is an Nx2 cell array, one action per row. The first column is
+% 'click', 'rightclick', 'drag' or the name of a key. The second column is
+% where the mouse is: [X Y], or [Latitude Longitude] on a map. For 'drag' it
+% is [X Y X Y], from where to where.
+
+% Make axes to click in, unless the figure is there already. Locations with
+% a negative second value are on a map.
+if ~ishandle(figNum)
+	fig_handle = figure(figNum);
+	if ~isempty(actions) && actions{1,2}(2)<0
+		ax = geoaxes(fig_handle,'Basemap','none');
+		geolimits(ax,[40.79 40.80],[-77.87 -77.86]);
+	else
+		ax = axes(fig_handle);
+		xlim(ax,[0 10]);
+		ylim(ax,[0 10]);
+	end
+	drawnow;
+end
+
+actionTimer = timer('ExecutionMode','fixedSpacing','StartDelay',0.5,'Period',0.5, ...
+	'UserData',struct('Nticks',0,'message',''), ...
+	'TimerFcn',@(thisTimer,~) fcn_INTERNAL_doActions(thisTimer, figNum, actions));
+cleanupTimer = onCleanup(@() fcn_INTERNAL_removeTimer(actionTimer)); %#ok<NASGU>
+start(actionTimer);
+
+[pathXY, closedAreaXY] = fcn_GetUserInputPath_getUserInputPath((startingXY),(figNum),(inputType));
+
+if ~isempty(actionTimer.UserData.message)
+	error('An action failed: %s',actionTimer.UserData.message);
+end
+end % Ends fcn_INTERNAL_runWithActions
+
+%% fcn_INTERNAL_doActions
+function fcn_INTERNAL_doActions(thisTimer, figNum, actions)
+% Called by the timer. Does all the actions once the function is waiting,
+% then ends the wait. It keeps ending the wait until the function returns, so
+% that a test cannot hang.
+fig_handle = findall(groot,'Type','figure','Number',figNum);
+if isempty(fig_handle) || isempty(fig_handle.WindowButtonDownFcn)
+	return; % The function is not ready yet, or is done
+end
+
+data = thisTimer.UserData;
+data.Nticks = data.Nticks+1;
+thisTimer.UserData = data;
+
+if data.Nticks==2
+	try
+		for ith_action = 1:size(actions,1)
+			thisAction = actions{ith_action,1};
+			location = actions{ith_action,2};
+			fcn_INTERNAL_moveMouse(fig_handle, location(1:2));
+			switch thisAction
+				case 'otherFigure'
+					% Makes figure 90015 the current one, without a click
+					set(groot,'CurrentFigure',findall(groot,'Type','figure','Number',90015));
+				case 'drag'
+					fig_handle.SelectionType = 'normal';
+					feval(fig_handle.WindowButtonDownFcn, fig_handle, []);
+					fcn_INTERNAL_moveMouse(fig_handle, location(3:4));
+					feval(fig_handle.WindowButtonMotionFcn, fig_handle, []);
+					feval(fig_handle.WindowButtonUpFcn, fig_handle, []);
+				case {'click','rightclick'}
+					if strcmp(thisAction,'click')
+						fig_handle.SelectionType = 'normal';
+					else
+						fig_handle.SelectionType = 'alt';
+					end
+					feval(fig_handle.WindowButtonDownFcn, fig_handle, []);
+					feval(fig_handle.WindowButtonUpFcn, fig_handle, []);
+				otherwise
+					feval(fig_handle.WindowKeyPressFcn, fig_handle, struct('Key',thisAction));
+			end
+		end
+	catch ME
+		data.message = ME.message;
+		thisTimer.UserData = data;
+	end
+end
+
+if data.Nticks>=2
+	uiresume(fig_handle);
+end
+end % Ends fcn_INTERNAL_doActions
+
+%% fcn_INTERNAL_moveMouse
+function fcn_INTERNAL_moveMouse(fig_handle, location)
+% Tells the figure that the mouse is at a location in the axes. The real
+% mouse does not move.
+ax = fig_handle.CurrentAxes;
+if isa(ax,'matlab.graphics.axis.GeographicAxes')
+	[limitsVertical, limitsHorizontal] = geolimits(ax);
+	location = location([2 1]); % Longitude is horizontal, latitude is vertical
+else
+	limitsHorizontal = ax.XLim;
+	limitsVertical   = ax.YLim;
+end
+drawnow; % Update the layout, since titles can move the axes
+axesPosition = getpixelposition(ax,true); % [left bottom width height]
+fractionAcross = (location(1)-limitsHorizontal(1))/diff(limitsHorizontal);
+fractionUp     = (location(2)-limitsVertical(1))/diff(limitsVertical);
+fig_handle.CurrentPoint = axesPosition(1:2) + [fractionAcross fractionUp].*axesPosition(3:4);
+end % Ends fcn_INTERNAL_moveMouse
+
+%% fcn_INTERNAL_removeTimer
+function fcn_INTERNAL_removeTimer(thisTimer)
+% Stops and deletes the timer, also when the test fails
+stop(thisTimer);
+delete(thisTimer);
+end % Ends fcn_INTERNAL_removeTimer
