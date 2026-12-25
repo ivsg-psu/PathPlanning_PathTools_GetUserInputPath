@@ -1,13 +1,11 @@
 # Review page: GetUserInputPath, 2026-12-24 and 25
 
-*For Sean Brennan. What changed on branch `claude/2026-12-24-kit-add`, with a picture of each new demo's last panel. Nothing here has been seen on a screen by a person: every run was hidden.*
+*For Sean Brennan. What changed on branch `claude/2026-12-24-kit-add`, with a picture of each new demo's last panel. Merged into `main` on 2026-12-25. All runs described here were hidden; Sean has since watched the demos.*
 
 ## Look at first
 
-1. **T002, the four demos** (about 5 minutes): run `script_demo_GetUserInputPath` and press Enter for each demo. Judge the pace, the words and the pictures.
-2. **T001, the parking-lot tool** (about 5 minutes): is the list of 37 kinds, and going back and forth between two windows, pleasant to use?
-
-The steps of both are in `Documents/Claude/work_queue.md`.
+1. **T001, the parking-lot tool** (about 5 minutes): is the list of 37 kinds, and going back and forth between two windows, pleasant to use? The commands are in `Documents/Claude/work_queue.md`.
+2. T002, the four demos: passed (Sean, 2026-12-25).
 
 ## 1. Bugs found and fixed
 
@@ -23,7 +21,7 @@ Each was first shown by a test that failed.
 
 **B001 changes an output.** RepoCensus found one public repo that can use it, HandTrace. The way HandTrace uses the box (store it, draw it, give it back as starting points) gives the same box with the old two corners and the new five points (test case 20019). HandTrace has a request to check its side. Private repos were not searched.
 
-## 2. The demos (drafts)
+## 2. The demos
 
 ### Demo 1: the same three clicks, in six input types
 
@@ -66,6 +64,6 @@ The first three also passed with the newly installed libraries, before the B005 
 
 ## 5. Not checked
 
-- Anything on a screen: colours, sizes, pace, where windows open.
+- The parking-lot tool on a screen (T001).
 - Real mouse clicks. The tests call the same functions a click calls, but the clicks come from a timer.
 - The release check (`fcn_DebugTools_testRepoForRelease`), which belongs to a release.

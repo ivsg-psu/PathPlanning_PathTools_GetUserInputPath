@@ -1,6 +1,6 @@
 # Demo: click a path of your own
 
-*Script `DemoScripts/script_demo_GetUserInputPath_tryIt.m`; one panel of instructions, then `fcn_GetUserInputPath_getUserInputPath` itself. Menu option 4 of `script_demo_GetUserInputPath`. DRAFT: not yet seen by Sean Brennan.*
+*Script `DemoScripts/script_demo_GetUserInputPath_tryIt.m`; one panel of instructions, then `fcn_GetUserInputPath_getUserInputPath` itself. Menu option 4 of `script_demo_GetUserInputPath`.*
 
 ## How to run it
 

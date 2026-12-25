@@ -3,8 +3,6 @@
 % fcn_GetUserInputPath_getUserInputPath: insert, drag, delete, remove the last
 % point, and make a gap.
 %
-% DRAFT, not yet seen by Sean Brennan (2026_12_25)
-%
 % How to run: first run script_demo_GetUserInputPath from the repo root (it
 % puts this repo's folders on the path), then either choose this demo from
 % its menu, or type:

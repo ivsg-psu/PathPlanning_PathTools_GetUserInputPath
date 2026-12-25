@@ -1,6 +1,6 @@
 # Demo: change a path while clicking
 
-*Script `DemoScripts/script_demo_GetUserInputPath_editPath.m`; it shows the keys and mouse actions of `fcn_GetUserInputPath_getUserInputPath`. Menu option 2 of `script_demo_GetUserInputPath`. DRAFT: not yet seen by Sean Brennan.*
+*Script `DemoScripts/script_demo_GetUserInputPath_editPath.m`; it shows the keys and mouse actions of `fcn_GetUserInputPath_getUserInputPath`. Menu option 2 of `script_demo_GetUserInputPath`.*
 
 ## How to run it
 

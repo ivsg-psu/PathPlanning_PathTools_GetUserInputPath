@@ -1,6 +1,6 @@
 # Demo: the same three clicks, in six input types
 
-*Script `DemoScripts/script_demo_GetUserInputPath_inputTypes.m`; it shows what `fcn_GetUserInputPath_getUserInputPath` draws and returns in each input type. Menu option 1 of `script_demo_GetUserInputPath`. DRAFT: not yet seen by Sean Brennan.*
+*Script `DemoScripts/script_demo_GetUserInputPath_inputTypes.m`; it shows what `fcn_GetUserInputPath_getUserInputPath` draws and returns in each input type. Menu option 1 of `script_demo_GetUserInputPath`.*
 
 ## How to run it
 

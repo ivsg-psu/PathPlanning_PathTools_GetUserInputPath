@@ -1,5 +1,5 @@
 # Work queue: GetUserInputPath   (updated 2026-12-25)
-Next IDs: Q006 · S001 · W012 · D009 · T003 · B006 · L001 · R001
+Next IDs: Q007 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -34,23 +34,7 @@ Next IDs: Q006 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 - **As of:** 2026-12-25 01:19
 - **ID:** T001
 
-### #2 The four demos show the tool well
-*Written as drafts in the night of 2026-12-25, and checked by code only. Pictures: Documents/Documentation_GetUserInputPath_review_2026_12_25.md.*
-- **Status:** Now
-- **Goal:** G2
-- **What:** Sean watches the four demos from the menu and judges the pace, the words and the pictures (T002).
-- **Why:** The demos are the first thing a new user sees, and nobody has seen them on a screen.
-- **How:** The steps are under "Tests to run".
-- **Then:** Claude changes what Sean dislikes and takes the "DRAFT" lines out of the demos and their explanation files.
-- **Next by:** Sean
-- **Next:** Do T002.
-- **Sean's part:** Light: about 5 minutes at the screen
-- **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** now
-- **As of:** 2026-12-25 01:08
-- **ID:** T002
-
-### #3 Other repos get the fixes, through a release
+### #2 Other repos get the fixes, through a release
 *The fixes are on `main` since 2026-12-25. Other repos install the newest release, which is still the one of 2026-06-27, with the bugs.*
 - **Status:** Waiting
 - **Goal:** G1
@@ -59,16 +43,16 @@ Next IDs: Q006 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 - **How:** Claude writes the release notes in one copy/paste box and moves the full notes to the release notes file; Sean publishes the release on GitHub.
 - **Then:** HandTrace and PlotVehicle get the fixes at their next install.
 - **Next by:** Sean
-- **Next:** Answer Q005, when to release.
+- **Next:** Answer Q006, when to release.
 - **Sean's part:** Light: one answer, then about 5 minutes on GitHub
 - **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** after Q005
-- **Waits on:** Q005, when to release
+- **Can start:** after Q006
+- **Waits on:** Q006, when to release
 - **As of:** 2026-12-25 01:19
 - **ID:** W011
 
-### #4 HandTrace works with the five-point box
-*The box fix (B001) changes what HandTrace gets. This repo's tests show that HandTrace's way of using the box gives the same box; HandTrace has not checked its own side.*
+### #3 HandTrace works with the five-point box
+*The box fix (B001) changes what HandTrace gets. This repo's tests show that HandTrace's way of using the box gives the same box; HandTrace has not checked its own side. Nothing for Sean to run here.*
 - **Status:** Waiting
 - **Goal:** G1
 - **What:** Waiting on HandTrace: REQ_GetUserInputPath_W001.
@@ -79,8 +63,8 @@ Next IDs: Q006 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 - **Next:** Take the request.
 - **Sean's part:** Unattended: nothing
 - **Duration:** Claude 5 min, Sean 0 min
-- **Can start:** when HandTrace answers
-- **Waits on:** HandTrace
+- **Can start:** when a Claude session is next opened in HandTrace
+- **Waits on:** HandTrace; it does not hold up the release
 - **As of:** 2026-12-25 01:08
 - **ID:** W001
 
@@ -88,19 +72,16 @@ Next IDs: Q006 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q005** (Claude to Sean, 2026-12-25): When should GetUserInputPath be released, so that other repos get the fixes? A release also gives HandTrace the five-point box, which HandTrace has not checked yet. (A) After T001 and T002, the two tests at the screen, and HandTrace's answer. (B) Now: Claude writes the release notes at once. (W011)
+- **Q006** (Claude to Sean, 2026-12-25; replaces Q005, whose wait for HandTrace is dropped): When should GetUserInputPath be released, so that other repos get the fixes? (A) After T001, the parking-lot tool at the screen, so that its changes are in the release. (B) Now: Claude writes the release notes at once, and changes from T001 go into a later release. (W011)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T001** (for Sean): is the parking-lot tool pleasant to use? In Sean's MATLAB, from the repo root:
-  1. Run `script_demo_GetUserInputPath` once, to set the path (it goes online and updates the libraries), and close its menu with q.
-  2. Run `fcn_GetUserInputPath_getUserInputParkingLot(fullfile(tempdir,'tryLot.mat'))`. It writes only to the temporary folder.
-  3. Trace two or three areas, then pick one of them again to change it, then press Finish.
-  4. Judge: is the list of 37 kinds easy to use? Is going back and forth between the two windows acceptable? Is it clear which area is being traced (the name is in the window's title bar)?
-- **T002** (for Sean): do the four demos show the tool well? In Sean's MATLAB, from the repo root:
-  1. Run `script_demo_GetUserInputPath`, and press Enter in the menu for each demo.
-  2. Judge: is the pace right? Are the words clear to a new student? Is anything too small or in the way?
-  3. In demo 4, click a path of your own: does it feel right, also when another window was clicked just before?
+- **T001** (for Sean): is the parking-lot tool pleasant to use? In Sean's MATLAB, in the repo's folder, after `script_demo_GetUserInputPath` has run in that session (it sets the path):
+  1. Open a picture of a parking lot to trace over: `figure(1); clf; imshow('Images/DemoExplanation_parkingLot_lastPanel.png');`
+  2. Start the tool on it; it writes only to the temporary folder: `fcn_GetUserInputPath_getUserInputParkingLot(fullfile(tempdir,'tryLot.mat'), 1);`
+  3. In the list window, pick a kind and press "Trace this area". Click its corners in the picture, then press Return. The list comes back; do one or two more.
+  4. Pick a kind marked "(traced)", change it, press Return, then press "Finish".
+  5. Judge: is the list of 37 kinds easy to use? Is going back and forth between the two windows acceptable? Is it clear which area is being traced (the name is in the window's title bar)?
 
 ### Set aside for Sean
 - none left (the installer was run with Sean's go-ahead, D008)
@@ -122,6 +103,7 @@ Next IDs: Q006 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 - **B005**, closed 2026-12-25. Symptom: a new test for the insert key failed in one run and passed in the next. With another figure as the current one, a click landed in the wrong place or was lost. Cause: the mouse position and the limits were read from `gca`, the current axes of any figure. Fix: always the axes being clicked in; every plotting call names its axes. Guard: BUG case 90005 of script_test_fcn_GetUserInputPath_getUserInputPath.
 
 ## Finished (newest first)
+- 2026-12-25 T002: the four demos pass (Sean, 1:25 AM: "T002 passes"). Their "DRAFT" lines are out.
 - 2026-12-25 W009: Sean merged claude/2026-12-24-kit-add into `main` (pull request 1, 9985b1b), with every item below.
 - 2026-12-25 W010: template v1.10: bootstrap v1.8, `dependencies.json`, the demo menu, four draft demos with explanation files, release notes in their own file. The installer ran without errors in a fresh copy (D008).
 - 2026-12-25 W008: RepoCensus listed the callers: HandTrace, PlotVehicle, and CodeExercises with its own copy. Private repos were not searched.
