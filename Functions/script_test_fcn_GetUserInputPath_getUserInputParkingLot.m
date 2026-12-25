@@ -21,6 +21,10 @@
 %   %   % the clicks, so that the function is tested automatically
 %   % * Removed the demo cases that gave starting points as the first input:
 %   %   % the first input is the name of the file
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_GetUserInputPath_getUserInputParkingLot
+%   % * Added case 20008: the recorded clicks that the demo shows
 
 % TO-DO:
 %
@@ -226,6 +230,26 @@ pathXY = fcn_INTERNAL_runWithSteps(fileName, figNum, steps);
 
 assert(isequal(size(pathXY),[3 2]));
 assert(max(abs(pathXY([1 3],:)-[40.793 -77.866; 40.797 -77.864]),[],'all')<0.0002);
+
+%% TEST case: the recorded clicks of the parking-lot demo still give the recorded areas
+figNum = 20008;
+titleString = sprintf('TEST case: the recorded clicks of the parking-lot demo still give the recorded areas');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The demo in DemoScripts draws this recording (see Data/README_DATA.md)
+dataFolder = fullfile(fileparts(fileparts(which('fcn_GetUserInputPath_getUserInputPath'))),'Data');
+recorded = load(fullfile(dataFolder,'demoRecordings_GetUserInputPath.mat'));
+fileName = cat(2,tempname,'.mat');
+cleanupFile = onCleanup(@() fcn_INTERNAL_removeFile(fileName));
+fcn_INTERNAL_runWithSteps(fileName, figNum, recorded.parkingLotRecording.Steps);
+
+savedData = load(fileName);
+expected = recorded.parkingLotRecording.ParkingLotBoundaries;
+assert(isequal(fieldnames(savedData.parkingLotBoundaries),fieldnames(expected)));
+for thisName = fieldnames(expected)'
+	difference = savedData.parkingLotBoundaries.(thisName{1})-expected.(thisName{1});
+	assert(max(abs(difference),[],'all','omitnan')<0.05);
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

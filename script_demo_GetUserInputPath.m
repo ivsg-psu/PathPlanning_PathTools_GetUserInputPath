@@ -1,230 +1,36 @@
 %% Introduction to and Purpose of the Code
 % This is the explanation of the code that can be found by running
-%
 %       script_demo_GetUserInputPath.m
-% 
-% This is a script to demonstrate the functions within the GetUserInputPath code
-% library. This code repo is typically located at:
-%
-% https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath
+% This is a script to demonstrate the functions within the GetUserInputPath
+% code library. This code repo is typically located at:
+%   https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath
 %
 % If you have questions or comments, please contact Sean Brennan at
 % sbrennan@psu.edu
 %
+% IVSG template: main demo v1.9 (2026-12-23)
+% IVSG template release: v1.10 (2026-12-24)
+%
 % The purpose of the code is to collect points when the user clicks on the
-% screen
+% screen, on normal axes or on a map
 
 % REVISION HISTORY:
-% 
-% 2026_02_12 by Sean Brennan, sbrennan@psu.edu
-% - In script_demo_GetUserInputPath
-%   % * First creation of the repo in standard form
-%   % * Added automatic release check section
 %
-% (new release)
+% Releases before the one in progress are one line each; their full notes
+% are in Documents/Documentation_GetUserInputPath_ReleaseNotes.md. The
+% release in progress is written in full below.
 %
-% 2026_02_13 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Updated to support panning with mouse without interrupting point
-%   %   capture
-%
-% (new release)
-%
-% 2026_03_06 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Updated to support point deletion
-%   % * Updated to support point insertion
-%   % * Updated to support click-to-drag of points
-%   % * Updated to support cling on legend to exit
-%   % * Forces close of the figure upon completion
-%
-% (new release)
-%
-% 2026_05_15 by Jaime Rodriguez
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Added inputType optional argument to support multiple drawing modes:
-%   %   'path', 'points', and 'patch'.
-%   % * Preserved 'path' as the default behavior, where user-selected points
-%   %   are displayed as connected line segments.
-%   % * Added 'points' mode, where user-selected points are displayed as
-%   %   individual markers without connecting line segments.
-%   % * Added 'patch' mode, where user-selected points are displayed as a
-%   %   closed patch.
-%   % * Updated patch display behavior so that, when fewer than 3 valid
-%   %   points are available, the selected points are displayed like a path
-%   %   instead of an empty patch.
-%   % * Added patchCloseMode optional argument to control patch point ordering.
-%   % * Added 'ordered' patch close mode, where patch points follow the user
-%   %   click order and the last point is connected back to the first point.
-%   % * Added 'nearest_free_endpoint' patch close mode, where paths separated
-%   %   by [nan nan] rows are ordered by connecting nearest available free
-%   %   endpoints.
-%   % * Added fcn_INTERNAL_buildPatchPoints helper function to prepare patch
-%   %   display points.
-%   % * Added fcn_INTERNAL_splitPathByNaNs helper function to split user input
-%   %   paths into subpaths separated by [nan nan] rows.
-%   % * Added updateDrawing internal function to centralize display updates
-%   %   across path, points, and patch modes.
-%   % * Added manual axis-limit mode after creating the drawing object to help
-%   %   prevent MATLAB from auto-zooming when points are added.
-%   % * Added 'c' key command in path mode to visually close separated
-%   %   subpaths by connecting nearest available free endpoints without
-%   %   modifying the returned pathXY.
-%
-% 2026_05_19 by Jaime Rodriguez
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Added 'aabb' inputType, where the user selects two opposite corners
-%   %   and the function returns the corresponding axis-aligned bounding box.
-%   % * Added support for filled patch rendering in normal XY axes using
-%   %   separate patch objects underneath the editable user-selected outline.
-%   % * Added support for filled patch rendering in GeographicAxes using
-%   %   geopolyshape and geoplot.
-%   % * Updated patch drawing so that right-click [NaN NaN] separators allow
-%   %   the user to create multiple independent patch areas.
-%   % * Updated patch drawing so that the editable outline remains visible
-%   %   above the filled patch area.
-%   % * Updated GeographicAxes support for path, points, patch, and aabb
-%   %   drawing modes.
-%   % * Updated GeographicAxes panning behavior so map limits are shifted
-%   %   consistently using latitude and longitude limits.
-%   % * Added updateLineObject helper function to update either normal plot
-%   %   objects or geographic plot objects depending on the axes type.
-%
-% 2026_05_20 by Jaime Rodriguez
-% - In script_test_fcn_GetUserInputPath_getUserInputPath
-%   % * In the path mode, for example demo 10001, if someone clicks "c",
-%   the code incorrectly closes the points by connecting many to the first
-%   one. Seems that "c" should just close only the current path, not many
-%   paths. Not sure if this is related to patchCloseMode - not sure how
-%   this option works. Why is this an option (unclear)?--SOLVED BY DELETING
-%   C COMMAND AND PATCHCLOSEMODE
-%
-%   % * Getting an error "Invalid figure handle" (line 974) when closing
-%   figure manually (clicking on "X" and not on the legend patch)--SOLVED
-%
-%   % * Make sure all sections have assertion tests to avoid warnings (see
-%   warnings on Line 442 for example)--SOLVED
-%
-% - In script_test_fcn_GetUserInputPath_getUserInputPath
-%   % * The 'i' input does work
-%   % * DeleteD 10008 example
-%   % * The aabb mode seems to only allow one AABB to be entered. This is
-%   fine and makes sense, see for example test 20005, but seems like we
-%   should document this in the header comments--SOLVED
-%
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * In the path mode, for example demo 10001, if someone clicks "c",
-%   the code incorrectly closes the points by connecting many to the first
-%   one. Seems that "c" should just close only the current path, not many
-%   paths. Not sure if this is related to patchCloseMode - not sure how
-%   this option works. Why is this an option (unclear)?--SOLVED BY DELETING
-%   C COMMAND AND PATCHCLOSEMODE
-%
-%   % * Getting an error "Invalid figure handle" (line 974) when closing
-%   figure manually (clicking on "X" and not on the legend patch)--SOLVED
-%
-%   % * Make sure all sections have assertion tests to avoid warnings (see
-%   warnings on Line 442 for example)--SOLVED
-%
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * The 'i' input fixed
-%   % * DeleteD 10008 example
-%   % * The aabb mode seems to only allow one AABB to be entered. This is
-%   fine and makes sense, see for example test 20005, but seems like we
-%   should document this in the header comments--SOLVED
-%
-% (new release)
-%
-% 2026_05_27 by Jaime Rodriguez
-% - In script_test_fcn_GetUserInputPath_getUserInputPath
-%   % * Added interactive demo cases for the new 'directedpath' inputType.
-%   % * Added a normal XY axes demo for 'directedpath' to verify that
-%   %   consecutive user-selected points are connected using direction arrows.
-%   % * Added a GeographicAxes demo for 'directedpath' to verify that directed
-%   %   paths can be drawn on map-based axes.
-%   % * Added interactive demo cases for the new 'onesidedsegment' inputType.
-%   % * Added a normal XY axes demo for 'onesidedsegment' to verify that a
-%   %   two-point segment is drawn with a perpendicular arrow indicating the
-%   %   positive/visible side.
-%   % * Added a GeographicAxes demo for 'onesidedsegment' to verify that the
-%   %   side indicator can be drawn on map-based axes.
-%
-% 2026_05_27 by Jaime Rodriguez
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Added 'directedpath' inputType to display user-selected paths with
-%   %   direction arrows.
-%   % * Added 'onesidedsegment' inputType to display two-point segments with
-%   %   a side indicator showing the positive/visible side.
-%   % * Added support for both new modes in normal XY axes and GeographicAxes.
-%   % * Added helper functions to draw/update arrow objects and keep only the
-%   %   two required points in onesidedsegment mode.
-%
-% 2026_06_08 by Jaime Rodriguez
-% - In script_test_fcn_GetUserInputPath_getUserInputPath
-%   % * Updated demo coverage after fixing GeographicAxes behavior for the
-%   %   new 'directedpath' and 'onesidedsegment' modes.
-%   % * Verified that user-selected points can be moved correctly on map-based
-%   %   axes without breaking the plotted path.
-%   % * Verified that 'onesidedsegment' supports multiple independent segments
-%   %   separated by right-click [NaN NaN] rows.
-%
-% 2026_06_08 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_GetUserInputPath_updateDrawing
-%   % * Wrote the code originally 
-%   % * Using script_test_fcn_GetUserInputPath_ + getUserInputPath
-%   %   % as a starter
-% - In fcn_GetUserInputPath_updateDrawing
-%   % * Made this function starting with fcn_GetUserInputPath_ +
-%   %   % get+UserInputPa
-%
-% 2026_06_08 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_GetUserInputPath_updateDrawing
-%   % * Wrote the code originally 
-%   % * Using script_test_fcn_GetUserInputPath_ + getUserInputPath
-%   %   % as a starter
-% 
-% 2026_06_09 by Sean Brennan, sbrennan@psu.edu 
-% - In script_test_fcn_GetUserInputPath_updateDrawing
-%   % * Fixed bug found in non-empty data and patch input, case 20005
-%   % * Changed hLine output type to enable multiple handles and arrays of
-%   %   % handles, to cell type. Allows patch, quivers, etc.
-%   % * Added all test cases for regular and geoplotting
-%
-% 2026_06_09 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Added calls to fcn_GetUserInputPath_updateDrawing
-%
-% 2026_06_09 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Quite a few bug fixes. Geoplot still not working.
-%
-% 2026_06_10 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Fixed most of the bugs - some bugs still pop up but not repeatable
-%
-% 2026_06_10 by Sean Brennan, sbrennan@psu.edu
-%   % * Fixed bug in fcn_INTERNAL_updateLineObject where the handle wasn't
-%   %   % being deleted correctly for the secondary objects.
-%   % * Fixed bug in several functions where handle indexing was wrong.
-%
-% (new release)
-%
-% 2026_06_27 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_GetUserInputPath_getUserInputPath
-%   % * Added Case 10014 to debug zoom in and zoom out bug in geoplotting
-%   % * Added Case 10016 to debug passing of plot with prior existing data
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Fixed zoom in and zoom out bug in geoplotting where clicking on the
-%   %   % zoom added a point and put the plot in "pan" mode
-%   % * Added test to see if plots already exist in the current figure.
-%   %   % If so, it does not close the figure but deletes the current plot
-%   %   % handles, thus allowing the user to draw on top of existing plo
-%
-% (new release)
-%
-% 2026_06_27 by Sean Brennan, sbrennan@psu.edu
-% - In script_demo_GetUserInputPath
-%   % * Updated installer
+% 2026_02_12 - first creation of the repo in standard form
+%   % (GetUserInputPath_v2026_02_12)
+% 2026_02_13 - panning with the mouse (GetUserInputPath_v2026_02_13)
+% 2026_03_06 - deleting, inserting and dragging points
+%   % (GetUserInputPath_v2026_03_06)
+% 2026_05_20 - points, patch and aabb modes, and maps
+%   % (GetUserInputPath_v2026_05_20)
+% 2026_06_10 - directedpath and onesidedsegment modes, updateDrawing
+%   % (GetUserInputPath_v2026_06_10)
+% 2026_06_27 - zooming on maps, drawing on an existing plot
+%   % (GetUserInputPath_v2026_06_27)
 %
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_GetUserInputPath_getUserInputPath
@@ -243,17 +49,81 @@
 %   % * Added tests of drawing in a figure that is not the current one
 % - In README.md
 %   % * Corrected the demo name, input types, dependencies and captions
-
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_GetUserInputPath
+%   % * Moved to IVSG template release v1.10 (bootstrap v1.8): the
+%   %   % libraries are listed in dependencies.json, and the demos are in
+%   %   % DemoScripts, chosen from a menu
+%   % * Moved the notes of earlier releases to
+%   %   % Documents/Documentation_GetUserInputPath_ReleaseNotes.md
+% - In fcn_GetUserInputPath_demoPanels, _demoMenu and _demoIcon
+%   % * Copied from the Templates repo, with their test scripts
+% - In fcn_GetUserInputPath_getUserInputPath
+%   % * No longer calls DebugTools (fcn_DebugTools_breakArrayByNans)
+%   % * Fixed bug where a click could land in the wrong place, or be lost,
+%   %   % when another figure was the current one
 
 % TO-DO:
-% - 2026_02_12 by Sean Brennan, sbrennan@psu.edu
-%   % - Add items here
+%
+% 2026_02_12 by Sean Brennan, sbrennan@psu.edu
+% - (fill in items here)
+
 
 %% Make sure we are running out of root directory
-st = dbstack; 
+st = dbstack;
 thisFile = which(st(1).file);
-[filepath,name,ext] = fileparts(thisFile);
+[filepath,~,~] = fileparts(thisFile);
+repoSettings.StartFolder = pwd; % where MATLAB was, before the cd: the bootstrap says so if it differs
 cd(filepath);
+
+
+%% Settings for this repo (EDIT HERE)
+% Everything a repo changes is in this section. The bootstrap block at the
+% end of this file reads these settings; it must not be edited.
+
+% Short name of this repo, as used in function names
+% (fcn_GetUserInputPath_...) and in its environment flags. The bootstrap
+% sets the two flags every function reads,
+% MATLABFLAG_GETUSERINPUTPATH_FLAG_CHECK_INPUTS and
+% MATLABFLAG_GETUSERINPUTPATH_FLAG_DO_DEBUG, from this name. (They are
+% spelled out here because fcn_DebugTools_testRepoForRelease looks for them
+% as text.)
+repoSettings.RepoShortName = 'GetUserInputPath';
+
+% The MATLAB release this code is tested on. Users on another release are
+% warned at install.
+repoSettings.ExpectedRelease = '2025b';
+
+% Folders of this repo to add to the MATLAB path
+repoSettings.ProjectFolders = {'Functions','Data','DemoScripts'};
+
+% Class repos only: set to true to create the Submissions and StudentWork
+% folders. Folders go on the path only if listed in ProjectFolders above
+% (for example 'Assignments' or 'Submissions')
+repoSettings.FlagClassRepo = false;
+
+% Dependencies: the GitHub repos this repo needs are listed in the file
+% dependencies.json at the repo root, not here (see README.md,
+% "Dependencies").
+
+
+%% Settings for installed libraries (EDIT HERE)
+% Uncomment a line only to override. The values shown are examples; the
+% live defaults are set by the library named on each line.
+
+% PlotRoad: the "center" of the ENU coordinate system for all plotting
+% functions (here, the Test Track base station)
+% setenv('MATLABFLAG_PLOTROAD_REFERENCE_LATITUDE','40.86368573');
+% setenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE','-77.83592832');
+% setenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE','344.189');
+
+% PlotRoad: shifts in latitude and longitude that align MATLAB's geoplot
+% images with true positions (the images are very slightly off at the
+% Test Track)
+% setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
+% setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
+
 
 %% START OF STANDARD INSTALLER CODE %%%%%%%%%
 
@@ -274,7 +144,7 @@ end
 
 % Do we need to set up the work space?
 if ~exist('flag_GetUserInputPath_Folders_Initialized','var') || 0==flag_GetUserInputPath_Folders_Initialized
-	fcn_INTERNAL_setupWorkspace;
+	fcn_INTERNAL_setupWorkspace(repoSettings);
 	flag_GetUserInputPath_Folders_Initialized = 1;
 else
 	fprintf(1,'Skipping installs as it appears this was completed previously in this session.\n');
@@ -283,11 +153,16 @@ end
 %%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
 
 
-
 %% Check if repo is ready for release
+% Slow: runs every test script in the repo. Use before a release only. It
+% needs DebugTools, which a repo with an empty dependency list does not
+% install: it is installed here first, only for this check.
 if 1==0
+	if ~exist('fcn_DebugTools_testRepoForRelease','file')
+		fcn_INTERNAL_installLibraries({}, {});
+	end
 	figNum = 999999;
-	repoShortName = '_GetUserInputPath_';
+	repoShortName = ['_' repoSettings.RepoShortName '_'];
 	fcn_DebugTools_testRepoForRelease(repoShortName, (figNum));
 end
 
@@ -307,14 +182,51 @@ end
 
 disp('Welcome to the demo code for the GetUserInputPath library!')
 
-%% DEMO case: fcn_GetUserInputPath_getUserInputPath
-figNum = 10001;
-titleString = sprintf('DEMO case: fcn_GetUserInputPath_getUserInputPath ');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+%% The demo menu
+% A menu, in its own figure, of the demos in the DemoScripts folder
+% (fcn_GetUserInputPath_demoMenu, in Functions): click a demo, or type its
+% number. Each demo is one script that plays its work as panels in one
+% figure. The menu runs it in the base workspace, so its results are there
+% afterward, then prints the one line that runs it outside the menu. Enter
+% runs the next demo not yet shown; "Close" (or q) closes the menu. The menu
+% remembers which demos were shown in
+% Data/answersSoFar_GetUserInputPath_demo.mat (git-ignored). It needs a
+% person, so it is skipped when MATLAB was started with -batch, unless a
+% test gives it answers in advance (see below).
 
-startingXY = [];
-pathXY = fcn_GetUserInputPath_getUserInputPath((startingXY),(figNum));
+% EDIT HERE: false skips the menu (for example, to only install)
+flagShowDemoMenu = true;
+
+% EDIT HERE: the demos, one row each: the script's name (in DemoScripts),
+% its title, and about how long it takes. This is the only list of demos.
+demoList = {
+	'script_demo_GetUserInputPath_inputTypes', 'The same three clicks, in each of the six input types', 'about 20 s';
+	'script_demo_GetUserInputPath_editPath',   'Change a path while clicking: insert, drag, delete, gap', 'about 20 s';
+	'script_demo_GetUserInputPath_parkingLot', 'Trace the areas of a parking lot into one file', 'about 25 s';
+	'script_demo_GetUserInputPath_tryIt',      'Try it: click a path of your own', 'as long as you like';
+	};
+
+if flagShowDemoMenu
+	% Under matlab -batch no one can click, so the menu is skipped, unless
+	% a test has given the answers in
+	% MATLABFLAG_GETUSERINPUTPATH_DEMO_MENU_RESPONSES (for example '3|q': run
+	% demo 3, then close; '' between two bars is Enter). Answers given that
+	% way never read or write the memory file, so a test leaves a person's
+	% marks as they were.
+	menuResponses = getenv('MATLABFLAG_GETUSERINPUTPATH_DEMO_MENU_RESPONSES');
+	if batchStartupOptionUsed && isempty(menuResponses)
+		fprintf(1,'The demo menu is skipped: MATLAB was started with -batch, so no one can answer it.\n');
+	else
+		if isempty(menuResponses)
+			menuMemoryFile = fullfile(filepath, 'Data', 'answersSoFar_GetUserInputPath_demo.mat');
+		else
+			menuMemoryFile = '';
+		end
+		fcn_GetUserInputPath_demoMenu(demoList, MenuTitle=sprintf('%s demos', repoSettings.RepoShortName), ...
+			MemoryFile=menuMemoryFile, Responses=menuResponses);
+	end
+end
+
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -326,7 +238,14 @@ pathXY = fcn_GetUserInputPath_getUserInputPath((startingXY),(figNum));
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Copy this block verbatim from Errata_MATLAB_Templates. Do not edit it:
+% everything a repo changes is in "Settings for this repo (EDIT HERE)" at
+% the top of this file. A newer version of this block is copied over the
+% whole block, from BEGIN to END.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
@@ -335,8 +254,9 @@ clear global flag* FLAG*
 clear flag*
 clear path
 
-% Clear out any path directories under Utilities
-path_dirs = regexp(path,'[;]','split');
+% Clear out any path directories under Utilities. pathsep is ';' on
+% Windows and ':' on Mac and Linux
+path_dirs = regexp(path,pathsep,'split');
 utilities_dir = fullfile(pwd,filesep,'Utilities');
 for ith_dir = 1:length(path_dirs)
     utility_flag = strfind(path_dirs{ith_dir},utilities_dir);
@@ -355,38 +275,58 @@ end
 
 end % Ends fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 
-
 %% function fcn_INTERNAL_checkForPriorDebugInstall
-function [flag_previousInstallFound, func_handle_addSubdirectoriesToPath, func_handle_autoInstallRepos, func_handle_isThisComputerOnline] = fcn_INTERNAL_checkForPriorDebugInstall
+function [flag_previousInstallFound, func_handle_autoInstallRepos] = fcn_INTERNAL_checkForPriorDebugInstall
 
 % Initialize default outputs
 flag_previousInstallFound = false;
-func_handle_addSubdirectoriesToPath = [];
 func_handle_autoInstallRepos  = [];
-func_handle_isThisComputerOnline  = [];
 
-% Navigate to the Utilities directory
+% Look in the Utilities folder for installed DebugTools releases: folders
+% only, named DebugTools_<date>, such as DebugTools_2026_12_05
 utilitiesFolderSearch = fullfile(pwd,'Utilities');
 if exist(utilitiesFolderSearch,'dir')
-	dirCommand = fullfile(utilitiesFolderSearch,'DebugTools*.');
-	debugsInstalled = dir(dirCommand);
+	listing = dir(fullfile(utilitiesFolderSearch,'DebugTools_*'));
+	listing = listing([listing.isdir]);
 
 	% Were any DebugTools installs found?
-	if ~isempty(debugsInstalled)
-		flag_previousInstallFound = true; % Mark flag that it was found
-		mostRecentDebugInstall = fullfile(debugsInstalled(end).folder,debugsInstalled(end).name,'Functions');
+	if ~isempty(listing)
+		% Pick the newest by the date in the folder name, not by
+		% alphabetical order: an old DebugTools_v2023_01_18 sorts after
+		% DebugTools_2026_12_05. A letter after the date (2026_12_04b)
+		% counts as newer than the date alone.
+		folderNames = {listing.name};
+		sortKeys = cell(size(folderNames));
+		for ith_name = 1:length(folderNames)
+			dateParts = regexp(folderNames{ith_name}, '(\d{4})[_.](\d{2})[_.](\d{2})([a-z]?)', 'tokens', 'once');
+			if isempty(dateParts)
+				sortKeys{ith_name} = '';
+			else
+				sortKeys{ith_name} = cat(2, dateParts{:});
+			end
+		end
+		[~, sortOrder] = sort(sortKeys);
 
-		currentFolder = pwd; % Save the current folder
+		% Use the newest release that holds the installer. An old one (such
+		% as a DebugTools_v2023_... folder left by the 2023 zip installer)
+		% may not have it; if none has it, Installer/ is used instead.
+		for ith_folder = flip(sortOrder)
+			mostRecentDebugInstall = fullfile(utilitiesFolderSearch, folderNames{ith_folder}, 'Functions');
+			if exist(fullfile(mostRecentDebugInstall,'fcn_DebugTools_autoInstallRepos.m'),'file')
+				flag_previousInstallFound = true; % Mark flag that it was found
 
-		cd(mostRecentDebugInstall); % Move into the utilities folder
+				currentFolder = pwd; % Save the current folder
 
-		% Create a function handles
-		func_handle_addSubdirectoriesToPath = @fcn_DebugTools_addSubdirectoriesToPath;
-		func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos;
-		func_handle_isThisComputerOnline = @fcn_DebugTools_isThisComputerOnline;
+				cd(mostRecentDebugInstall); % Move into the utilities folder
 
-		% Return to the root directory
-		cd(currentFolder);
+				% Create the function handle
+				func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos;
+
+				% Return to the root directory
+				cd(currentFolder);
+				break;
+			end
+		end
 	end
 end
 end % Ends fcn_INTERNAL_checkForPriorDebugInstall
@@ -408,77 +348,132 @@ if exist(autoinstallFolderSearch,'dir')
 end
 end % fcn_INTERNAL_checkForAutoinstall
 
-
 %% fcn_INTERNAL_setupWorkspace
-function fcn_INTERNAL_setupWorkspace 
+function fcn_INTERNAL_setupWorkspace(repoSettings)
 
-thisRepoString = 'GetUserInputPath';
-
-
-%%%%
-% Install dependencies
-% Define a universal resource locator (URL) pointing to the repos of
-% dependencies to install. Note that DebugTools is always installed
-% automatically, first, even if not listed:
-ith_repo = 0;
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-dependencyInstallRootName{ith_repo} = 'PathClass';
-dependencySubdependencyRootNames{ith_repo} = {'DebugTools','GPSClass'}'; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-dependencyInstallRootName{ith_repo} = 'PlotRoad';
-dependencySubdependencyRootNames{ith_repo} = {'DebugTools','GPSClass','BreakDataIntoLaps','PathClass'}'; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass';
-dependencySubfolders{ith_repo} = {'Functions'};
-dependencyInstallRootName{ith_repo} = 'GPSClass';
-dependencySubdependencyRootNames{ith_repo} = {'DebugTools'}; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FeatureExtraction_DataClean_BreakDataIntoLaps';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-dependencyInstallRootName{ith_repo} = 'BreakDataIntoLaps';
-dependencySubdependencyRootNames{ith_repo} = {'DebugTools','GPSClass'}';
-
-
-% Collect all the dependencies together in one list
-directDependencies = {};
-indirectDependencies = {};
-
-for jth_repo = 1:length(dependencyURLs)
-	directDependencies = unique([directDependencies; dependencyInstallRootName{jth_repo}], 'stable');
-	indirectDependencies = unique([indirectDependencies; dependencySubdependencyRootNames{jth_repo}], 'stable');
+%% Check the repo's folder first
+% Before the install, so that a folder the installer cannot work in gets a
+% clear message, not an error from inside the installer. First, which folder
+% this is, and whether a cloud service is syncing it (warnings only: they
+% never stop or wait)
+if isfield(repoSettings,'StartFolder')
+	startFolder = repoSettings.StartFolder;
+else
+	startFolder = pwd; % a demo script older than main demo v1.8 does not record it
 end
-indirectDependencies = unique([indirectDependencies;directDependencies]);
+fcn_INTERNAL_checkRepoLocation(pwd, startFolder);
+fcn_INTERNAL_checkWorkingPath(pwd);
 
-fprintf(1,'This %s repo has the following direct dependencies:\n',thisRepoString)
-fprintf('\t%s\n', directDependencies{:});
-fprintf(1,'This %s repo has the following indirect dependencies:\n', thisRepoString)
-fprintf('\t%s\n', indirectDependencies{:});
+%% Install dependencies
+% The repos this repo needs are listed in dependencies.json at its root.
+% Only direct dependencies are listed there: each library lists its own,
+% and the installer installs those too. When the list is not empty, the
+% installer installs DebugTools first, then the list. When the list is
+% empty ([]), nothing is installed at all, and the repo runs on its own
+% folders and MATLAB (bootstrap v1.6). So a repo whose own code calls
+% DebugTools functions lists DebugTools like any other library, or better,
+% replaces those calls with MATLAB's own functions (bootstrap v1.8).
+[dependencyURLs, dependencySubfolders, dependencyNames] = fcn_INTERNAL_readDependencyList(fullfile(pwd,'dependencies.json'));
+if isempty(dependencyNames)
+	fprintf(1,'This %s repo needs no libraries (dependencies.json is empty): nothing to install.\n', repoSettings.RepoShortName);
+else
+	% DebugTools is named first, and only once if it is listed too. It is
+	% known by its URL, as in the installer
+	flagIsDebugTools = contains(dependencyURLs, 'DebugTools', 'IgnoreCase', true);
+	fprintf(1,'This %s repo needs (dependencies.json): %s\n', repoSettings.RepoShortName, ...
+		strjoin([{'DebugTools'}, dependencyNames(~flagIsDebugTools)], ', '));
+	fcn_INTERNAL_installLibraries(dependencyURLs, dependencySubfolders);
+end
 
-% ith_repo = ith_repo+1;
-% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
-% dependencySubfolders{ith_repo} = {'Functions','Data'};
+%% Class repos only: create the Submissions and StudentWork folders
+% Done before the path is set, so that Submissions exists when it is added
+if repoSettings.FlagClassRepo
+	if ~exist(fullfile(pwd,'Submissions'),'dir')
+		mkdir('Submissions');
+	end
+	if ~exist(fullfile(pwd,'StudentWork'),'dir')
+		mkdir('StudentWork');
+	end
+end
 
-% ith_repo = ith_repo+1;
-% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary';
-% dependencySubfolders{ith_repo} = {'Functions','Data'};
+% Add this repo's folders to the path. ProjectFolders is the only list of
+% folders put on the path, including class folders such as Assignments
+this_project_folders = repoSettings.ProjectFolders;
+fprintf(1,'\tAdding this project folders to the path: \n');
+for ith_folder = 1:length(this_project_folders)
+	thisFolder = this_project_folders{ith_folder};
+	fprintf(1,'\t\tAdding subfolder: %s\n',thisFolder);
+end
+if exist('fcn_DebugTools_addSubdirectoriesToPath','file')
+	fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
+else
+	% No DebugTools (an empty dependency list): MATLAB's own addpath, each
+	% folder with its subfolders
+	for ith_folder = 1:length(this_project_folders)
+		thisFolder = fullfile(pwd, this_project_folders{ith_folder});
+		if exist(thisFolder,'dir')
+			addpath(genpath(thisFolder));
+		end
+	end
+end
 
-% ith_repo = ith_repo+1;
-% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_MapTools_MapGenClassLibrary';
-% dependencySubfolders{ith_repo} = {'Functions','testFixtures','GridMapGen'};
+% Take off the path any folders that could hide this repo's functions
+% (other repos' library copies, older releases, same-named functions).
+% This session only: restarting MATLAB gives back the usual path. The
+% check keeps this working with a DebugTools older than the function.
+% Report="oneLine" has DebugTools say in one line what it took off. An
+% offline computer may still have a DebugTools older than 2026_12_12,
+% which stops with an error on Report before doing anything: then the call
+% is made without it. Any other error simply happens again in that call.
+% With no DebugTools (an empty dependency list) this step is skipped.
+if exist('fcn_DebugTools_cleanPath','file')
+	try
+		fcn_DebugTools_cleanPath(RepoRoot=pwd, Report="oneLine");
+	catch
+		fcn_DebugTools_cleanPath(RepoRoot=pwd);
+	end
+end
 
 
+%% Set environment flags for input checking in this library
+% These are values to set if we want to check inputs or do debugging
+upperName = upper(repoSettings.RepoShortName);
+setenv(sprintf('MATLABFLAG_%s_FLAG_CHECK_INPUTS',upperName),'1');
+setenv(sprintf('MATLABFLAG_%s_FLAG_DO_DEBUG',upperName),'0');
 
 
-% Check if prior installs exist
-[flag_previousDebugFound, func_handle_addSubdirectoriesToPath, func_handle_autoInstallReposDebug, func_handle_isThisComputerOnline] = fcn_INTERNAL_checkForPriorDebugInstall;
+%% Set up warnings
+thisVersion = version('-release');
+thisVersionYear = str2double(thisVersion(1:4));
+expectedRelease = repoSettings.ExpectedRelease;
+expectedYear = str2double(expectedRelease(1:4));
+
+% Confirm that this is the expected release
+if ~strcmpi(thisVersion,expectedRelease)
+
+	% Save current backtrace state, turn it off, issue the warning, then restore
+	saved = warning("query","backtrace");
+	warning("off","backtrace");
+	if thisVersionYear<expectedYear
+		warning('Expected MATLAB release %s, but found older release %s instead.',expectedRelease,thisVersion);
+		fcn_INTERNAL_printRed('Many errors may be introduced by using an older MATLAB version.\n Users of out-of-date versions are far more likely to face additional challenges in running this code.\n');
+	else
+		warning('Expected MATLAB release %s, but found release %s instead.',expectedRelease,thisVersion);
+		fcn_INTERNAL_printRed('Other versions have not been tested yet but should work.\nPlease report any code discrepancies so that the code can remain up-to-date!\n');
+	end
+	warning(saved);
+	fcn_INTERNAL_waitForKey;
+end
+
+end % Ends fcn_INTERNAL_setupWorkspace
+
+%% fcn_INTERNAL_installLibraries
+function fcn_INTERNAL_installLibraries(dependencyURLs, dependencySubfolders)
+% Installs DebugTools, then the listed libraries, with the newest installer
+% to hand: the one in the newest Utilities/DebugTools_* release that has
+% it, else the copy in Installer/. With empty lists it installs DebugTools
+% alone (the release check uses this, as it needs DebugTools).
+[flag_previousDebugFound, func_handle_autoInstallReposDebug] = fcn_INTERNAL_checkForPriorDebugInstall;
 [flag_previousAutoinstallFound, func_handle_autoInstallReposAutoinstall] = fcn_INTERNAL_checkForAutoinstall;
 
 if ~flag_previousDebugFound && ~flag_previousAutoinstallFound
@@ -493,141 +488,164 @@ else
 	end
 end
 
-% Check if online?
-if flag_previousDebugFound
-	flag_isOnline = func_handle_isThisComputerOnline();
+% Clear prior global variable flags
+clear global FLAG_*
+
+% Call the function to do the install. Offline (or near GitHub's hourly
+% limit), the installer itself uses the newest installed release of each
+% library, and stops with one error listing any that are missing.
+func_handle_autoInstallRepos(dependencyURLs, dependencySubfolders, (0), (-1));
+end % Ends fcn_INTERNAL_installLibraries
+
+%% fcn_INTERNAL_printRed
+function fcn_INTERNAL_printRed(messageText)
+% Prints a warning's explanation in red with DebugTools' cprintf when it
+% is installed; else in plain text (an empty dependency list installs no
+% DebugTools)
+if exist('fcn_DebugTools_cprintf','file')
+	fcn_DebugTools_cprintf('*red', messageText);
 else
-	flag_isOnline = true; % Default to assuming online
+	fprintf(1, messageText);
+end
+end % Ends fcn_INTERNAL_printRed
+
+%% fcn_INTERNAL_checkRepoLocation
+function fcn_INTERNAL_checkRepoLocation(repoFolder, startFolder)
+% Says which folder the demo runs from, so that a second or older copy run
+% by mistake is noticed, and warns when that folder is inside a
+% cloud-synced one. It only prints: it never stops the demo or waits for a
+% key, so it cannot get in the way when time is short (bootstrap v1.7).
+fprintf(1,'Running from this folder: %s\n', repoFolder);
+if ~strcmpi(startFolder, repoFolder)
+	fprintf(1,'\tMATLAB''s current folder was different: %s\n', startFolder);
+	fprintf(1,'\tIt has been changed to the folder above. If that is not the copy you meant to run, open the demo script in the copy you want and run it there.\n');
 end
 
-% If computer is onffline, install folders manually
-if ~flag_isOnline
-	fprintf(1,'This computer appears to be offline. The code will be run with libraries that are already installed. However, any updates to these libraries including bug fixes may be missed. Use code with caution!\n');
-	fprintf(1,'Press any key to continue.\n');
-	% pause;
-
-	if ~flag_previousDebugFound
-		error('Computer appears offline and no prior installs found of debug folders. A prior install of this folder is needed to proceed. Quitting.');
-	end
-	pathToSearch = fullfile(pwd,'Utilities');
-	subfolders = dir(pathToSearch);
-	subfolders = subfolders([subfolders.isdir]);
-	namedSubfolders = subfolders(~ismember({subfolders.name},{'.','..'}));
-	existingFolderNameList = {namedSubfolders.name}';
-
-	dependencyInstallRootName = [{'DebugTools'},dependencyInstallRootName(:)']';
-	dependencySubfolders      = [{{'Functions','Data'}},dependencySubfolders(:)']';
-	% Add each locally available dependency to the MATLAB path
-	for ith_repo = 1:length(dependencyInstallRootName)
-		thisRootName = dependencyInstallRootName{ith_repo};
-
-		if ~contains(existingFolderNameList,thisRootName)
-			error('A required dependency, named %.s, was not found among the packages already installed in the Utilities folder. A prior install of this folder is needed to proceed. Quitting.',thisRootName);
-		else
-			folderIndexToAdd = find(contains(existingFolderNameList,thisRootName),1);
-		end
-
-		fprintf(1,'\tAdding already installed library to the path: %s\n',namedSubfolders(folderIndexToAdd).name);
-		thisFolderRoot = fullfile(namedSubfolders(folderIndexToAdd).folder,namedSubfolders(folderIndexToAdd).name);
-		func_handle_addSubdirectoriesToPath(thisFolderRoot,dependencySubfolders{ith_repo});
-	end
-
-else
-	% Clear prior global variable flags
-	clear global FLAG_*
-
-	% Call the function to do the install
-	func_handle_autoInstallRepos(dependencyURLs, dependencySubfolders, (0), (-1));
-end
-
-% Add this function's folders to the path
-this_project_folders = {...
-	'Functions','Data'};
-fprintf(1,'\tAdding this project folders to the path: \n');
-for ith_folder = 1:length(this_project_folders)
-	thisFolder = this_project_folders{ith_folder};
-	fprintf(1,'\t\tAdding subfolder: %s\n',thisFolder);
-end
-fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
-
-
-%%%%
-%  Set environment flags for input checking in GetUserInputPath library
-% These are values to set if we want to check inputs or do debugging
-setenv('MATLABFLAG_GETUSERINPUTPATH_FLAG_CHECK_INPUTS','1');
-setenv('MATLABFLAG_GETUSERINPUTPATH_FLAG_DO_DEBUG','0');
-
-%%%%
-%  Set environment flags that define the ENU origin
-% This sets the "center" of the ENU coordinate system for all plotting
-% functions
-% Location for Test Track base station
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_LATITUDE','40.86368573');
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE','-77.83592832');
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE','344.189');
-
-
-%%%%
-%  Set environment flags for plotting
-% These are values to set if we are forcing image alignment via Lat and Lon
-% shifting, when doing geoplot. This is added because the geoplot images
-% are very, very slightly off at the test track, which is confusing when
-% plotting data
-setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
-setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
-
-
-
-%%%%
-%  Set up warnings
-thisVersion = version('-release');
-thisVersionYear = str2double(thisVersion(1:4));
-
-% Confirm that this is 2025b
-if ~strcmpi(thisVersion,'2025b')
-
-	% Save current backtrace state, turn it off, issue the warning, then restore
+syncService = fcn_INTERNAL_findSyncService(repoFolder);
+if ~isempty(syncService)
 	saved = warning("query","backtrace");
 	warning("off","backtrace");
-	if thisVersionYear<2025
-		warning('Expected release versions 2025a or 2025b, but found older release %s instead.',thisVersion);
-		fcn_DebugTools_cprintf('*red','Many errors may be introduced by using an older MATLAB version.\n Students using out-of-date versions are far more likely to face additional challenges in completing assignments.\n');
-    elseif thisVersionYear>2025
-		warning('Expected release versions 2025a or 2025b, but found newer release %s instead.',thisVersion);
-		fcn_DebugTools_cprintf('*red','Newer versions have not been tested yet but should work.\nStudents are asked to report any code discrepancies so that the code can remain up-to-date!.\n');
-	end
+	warning(['This repo is inside a folder that %s keeps in sync: %s\n' ...
+		'%s changes files while you work, so git can show nearly every file ' ...
+		'as changed, and pulls can fail. The demo goes on, but please clone ' ...
+		'the repo again into a folder outside %s, for example C:\\GitHub, and ' ...
+		'work in that copy.'], syncService, repoFolder, syncService, syncService);
 	warning(saved);
-	fprintf(1,'Press any key to continue.\n');
-	pause;
+end
+end % Ends fcn_INTERNAL_checkRepoLocation
+
+%% fcn_INTERNAL_findSyncService
+function syncService = fcn_INTERNAL_findSyncService(thisFolder)
+% The name of the cloud service that syncs this folder, or '' for none. A
+% folder counts as synced when a folder in its path is named as the
+% service names its own, or when it is inside a folder that Windows lists
+% in the OneDrive environment variables. Uses only MATLAB's own functions.
+syncService = '';
+
+% Each service, and the names it gives its folders (whole folder names, so
+% a repo called "DropboxTools" or "ToolBox" is not taken for one)
+serviceNames = {
+	'OneDrive',     '^OneDrive([ -].*)?$';                 % "OneDrive - Penn State"; "OneDrive-PennState" on a Mac
+	'Dropbox',      '^Dropbox([ -]*\(.*\))?$';             % "Dropbox (Personal)"
+	'Google Drive', '^(Google ?Drive([ -].*)?|My Drive)$'; % "GoogleDrive-name@..." on a Mac
+	'iCloud Drive', '^(iCloud ?Drive|Mobile Documents|com~apple~CloudDocs)$';
+	'Box',          '^Box( Sync|-.*)?$'};                  % "Box-Box" on a Mac
+folderNames = regexp(thisFolder, '[\\/]+', 'split');
+for ith_service = 1:size(serviceNames,1)
+	if any(~cellfun(@isempty, regexpi(folderNames, serviceNames{ith_service,2}, 'once')))
+		syncService = serviceNames{ith_service,1};
+		return;
+	end
 end
 
-thisPath = pwd;
-
-% Confirm that path contains no spaces
-if contains(thisPath,' ')
-	warning('A space character was found in the working path: %s. Spaces in file names and paths can cause evaluation errors in some of the functions within this code set.',thisPath);
-	fcn_DebugTools_cprintf('*red','Please consider installing the code into a folder that has no spaces.');
-	fprintf(1,'Press any key to continue.\n');
-	pause;
+% OneDrive can sync a folder of any name; Windows lists its folders here
+for variableName = {'OneDrive','OneDriveCommercial','OneDriveConsumer'}
+	syncedFolder = regexprep(getenv(variableName{1}), '[\\/]+$', '');
+	if ~isempty(syncedFolder) && (strcmpi(thisFolder, syncedFolder) || ...
+			startsWith(thisFolder, [syncedFolder filesep], 'IgnoreCase', true))
+		syncService = 'OneDrive';
+		return;
+	end
 end
+end % Ends fcn_INTERNAL_findSyncService
 
-% Confirm that path contains no minus signs
+%% fcn_INTERNAL_checkWorkingPath
+function fcn_INTERNAL_checkWorkingPath(thisPath)
+% Checks the folder the repo is in, before anything is installed, so the
+% warning comes first even if something later fails. Uses only MATLAB's
+% own functions, because DebugTools may not be installed yet.
+% - A minus sign in the path (a plain "git clone" of a repo named
+%   ivsg-psu-... gives one in the repo's own folder name) or a space may
+%   cause errors in some functions: a warning, then a wait for a key.
+%   (Installers older than DebugTools_2026_12_14 stop with "Invalid use of
+%   operator." in a folder whose name has a minus sign.)
+saved = warning("query","backtrace");
+warning("off","backtrace");
 if contains(thisPath,'-')
-	warning('A minus character was found in the working path: %s. Minus signs in file names and paths will cause evaluation errors in some of the functions within this code set.',thisPath);
-	fcn_DebugTools_cprintf('*red','Please re-install the code into a folder that has no minus signs in the path name.');
-	fprintf(1,'Press any key to continue.\n');
-	pause;
+	warning(['A minus sign was found in the path: %s\n' ...
+		'Minus signs in folder names can cause errors in some functions, and ' ...
+		'installers older than DebugTools_2026_12_14 stop on them. Please ' ...
+		'consider renaming the folder (for example, replace each - with _).'], thisPath);
+	fcn_INTERNAL_waitForKey;
+end
+if contains(thisPath,' ')
+	warning(['A space was found in the path: %s\n' ...
+		'Spaces in folder names can cause errors in some functions. Please ' ...
+		'consider moving the repo into a folder that has no spaces in its path.'], thisPath);
+	fcn_INTERNAL_waitForKey;
+end
+warning(saved);
+end % Ends fcn_INTERNAL_checkWorkingPath
+
+%% fcn_INTERNAL_waitForKey
+function fcn_INTERNAL_waitForKey
+% Waits for a key after a warning, so it can be read. Started with -batch,
+% MATLAB has no one to press a key (and pause with no arguments stops with
+% an error there), so it goes on at once.
+if batchStartupOptionUsed
+	return;
+end
+fprintf(1,'Press any key to continue.\n');
+pause;
+end % Ends fcn_INTERNAL_waitForKey
+
+%% fcn_INTERNAL_readDependencyList
+function [dependencyURLs, dependencySubfolders, dependencyNames] = fcn_INTERNAL_readDependencyList(listFile)
+% Reads dependencies.json, the list of the repos this repo needs. Uses
+% only MATLAB's own jsondecode, because DebugTools may not be installed
+% yet. The file holds a list, [] when there are none, such as:
+%   [ {"Name": "PathClass",
+%      "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary",
+%      "Subfolders": ["Functions", "Data"]} ]
+% A missing file counts as an empty list.
+dependencyURLs = {};
+dependencySubfolders = {};
+dependencyNames = {};
+if ~exist(listFile,'file')
+	return;
 end
 
+dependencyList = jsondecode(fileread(listFile));
 
-% %% Create Submissions folder
-% if ~exist(fullfile(pwd,'Submissions'),'dir')
-% 	mkdir('Submissions');
-% end
-% 
-% %% Create StudentWork folder
-% if ~exist(fullfile(pwd,'StudentWork'),'dir')
-% 	mkdir('StudentWork');
-% end
+% jsondecode gives a struct array when every entry has the same fields,
+% and a cell array of structs when they differ: make both a cell array
+if isstruct(dependencyList)
+	dependencyList = num2cell(dependencyList);
+elseif ~iscell(dependencyList) && ~isempty(dependencyList)
+	error('%s must hold a list of entries, [] when there are none.', listFile);
+end
 
-end % Ends fcn_INTERNAL_setupWorkspace
+for ith_repo = 1:length(dependencyList)
+	thisEntry = dependencyList{ith_repo};
+	if ~isstruct(thisEntry) || ~all(isfield(thisEntry,{'Name','URL','Subfolders'}))
+		error('Entry %d of %s needs the fields Name, URL and Subfolders.', ith_repo, listFile);
+	end
+	dependencyNames{ith_repo} = thisEntry.Name; %#ok<AGROW>
+	dependencyURLs{ith_repo} = thisEntry.URL; %#ok<AGROW>
+	% One subfolder decodes as text, several as a cell array: make both a
+	% row cell array
+	dependencySubfolders{ith_repo} = reshape(cellstr(thisEntry.Subfolders),1,[]); %#ok<AGROW>
+end
+end % Ends fcn_INTERNAL_readDependencyList
+
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

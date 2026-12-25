@@ -1,13 +1,14 @@
-# Handoff — 2026-12-24
-Was doing: Sean's first job (D003) and the parking-lot tool (D004, D006): four bugs confirmed by failing tests and fixed (B001 to B004), the parking-lot tool finished, running tests for all three functions, README corrected.
-Branch: claude/2026-12-24-kit-add, pushed, no merge request yet: one is asked for when W001 is cleared; commits: see git log.
+# Handoff — 2026-12-25
+Was doing: the unattended work of D007: RepoCensus' answer checked, template v1.10, four draft demos, one more bug found and fixed (B005). All of it is finished.
+Branch: claude/2026-12-24-kit-add, pushed. NO merge request until Sean is back (D007); the merge message is in Claude's last message of 2026-12-25. Commits: see git log.
 Files touched (uncommitted): none
 Running now: nothing
-Next step: when RepoCensus answers W008, check the callers against the bounding-box fix (W001), then ask Sean for one merge of the whole branch.
+Next step: Sean does T001 and T002, then one merge of the whole branch (W009). Claude changes what Sean dislikes, and takes out the "DRAFT" lines.
 Open questions: none
-Waiting on the user: T001 (is the parking-lot tool pleasant to use?)
-Gotchas found this session: in hidden runs MATLAB warns that `uiwait` is not supported with `-noFigureWindows`; it still waits, and the tests work.
-Test results 2026-12-24, hidden, R2025b: main tool 25 of 25 cases, updateDrawing 53 of 53, parking lot 21 of 21.
-Not checked: nothing was seen on a screen, and the demo was not run (it needs a person, and updates the libraries).
+Waiting on the user: T001 (parking-lot tool), T002 (demos), W009 (merge). HandTrace: REQ_GetUserInputPath_W001.
+Review page: Documents/Documentation_GetUserInputPath_review_2026_12_25.md
+Gotchas found this session: never `gca` in this repo's functions (B005). In hidden runs MATLAB warns that `uiwait` is not supported; it still waits, and the tests work.
+Test results 2026-12-25, hidden, R2025b: main tool 30 of 30, updateDrawing 53 of 53, parking lot 22 of 22, demoPanels 59 of 59, demoMenu 27 of 27, demoIcon 15 of 15.
+Not checked: nothing was seen on a screen. The repo's own Utilities/ still holds the older libraries; the next run of the demo updates them.
 Commit message ready: none
-Context not carried over: the test runs are started by the `claudeRun_` files in Claude's work folder, `scratch`. The clock command was refused late in the session, so the last times in the records are marked "about".
+Context not carried over: the runs are started by the `claudeRun_` files in Claude's work folder, `scratch`; `claudeRun_demos` plays the demos and makes their pictures.

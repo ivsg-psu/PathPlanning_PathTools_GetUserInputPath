@@ -89,6 +89,10 @@ function pathXY = fcn_GetUserInputPath_getUserInputParkingLot(fileNameLaneBounda
 %   % * Clicking is now done by fcn_GetUserInputPath_getUserInputPath
 %   % * Corrected the name asphaltSurfaceBoundaries, and removed the second
 %   %   % copy of raisedEntryExitKiosk_physical from the list
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_GetUserInputPath_getUserInputParkingLot
+%   % * Uses the axes of figure figNum, never gca
 
 
 % TO-DO:
@@ -205,7 +209,10 @@ if isempty(figNum)
 	figNum = get(temp,'Number');
 end
 h_fig = figure(figNum);
-ax = gca;
+ax = get(h_fig,'CurrentAxes');
+if isempty(ax)
+	ax = axes('Parent',h_fig);
+end
 hold(ax,'on');
 nameOfFigure = h_fig.Name;
 

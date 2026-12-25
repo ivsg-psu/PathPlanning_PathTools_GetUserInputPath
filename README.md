@@ -122,7 +122,7 @@ To get a local copy up and running follow these simple steps.
    ```
 
 3. Run the main code in the root of the folder (script_demo_GetUserInputPath.m), this will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. Later runs download a utility again only when it has a newer release, and remove the older copy. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
-4. Confirm it works! Run script_demo_GetUserInputPath. If the code works, a figure opens where you can click to make a path. Press `Return` to finish; the script should end without errors.
+4. Confirm it works! Run script_demo_GetUserInputPath. If the code works, a menu of demos opens in its own window. Click a demo (or type its number) to watch it play, step by step. Demo 4 opens a figure where you can click a path of your own; press `Return` to finish. Close the menu with its cross button or `q`.
 
 <a href="#pathplanning_pathtools_getuserinputpath">Back to top</a>
 
@@ -133,8 +133,12 @@ To get a local copy up and running follow these simple steps.
 
 The following are the top level directories within the repository:
 <ul>
+ <li>/Data folder: The recorded clicks that the demos show, described in README_DATA.md.</li>
+ <li>/DemoScripts folder: Demo scripts that show the functions at work, step by step. The menu of script_demo_GetUserInputPath.m runs them. Each has an explanation file, Documents/Documentation_GetUserInputPath_DemoExplanation_&lt;topic&gt;.md.</li>
  <li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository.</li>
  <li>/Functions folder: The majority of the code for collecting and drawing user-selected points is implemented in this directory. All functions as well as test scripts are provided.</li>
+ <li>/Images folder: The images used by this README and by the files in /Documents.</li>
+ <li>/Installer folder: The installer function that the demo script uses to download the dependencies, a copy from DebugTools.</li>
  <li>/Utilities folder: Dependencies that are utilized but not implemented in this repository are placed in the Utilities directory. These can be single files but are most often folders containing other cloned repositories.</li>
 </ul>
 
@@ -144,15 +148,17 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions. The repo can be found at: <https://github.com/ivsg-psu/Errata_Tutorials_DebugTools>
+The libraries that this repo calls directly, PathClassLibrary and PlotRoad, are listed in the file dependencies.json at the repo root. The installer installs these, the libraries they list themselves, and DebugTools.
+
+* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the automated folder setup, and by the other libraries. The functions in this repo do not call it directly. The repo can be found at: <https://github.com/ivsg-psu/Errata_Tutorials_DebugTools>
 
 * [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - the PathClassLibrary contains the tool used to find the segment of the path that is closest to the mouse, when a point is inserted with the `i` key. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary>
 
 * [FieldDataCollection_VisualizingFieldData_PlotRoad](https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad) - the PlotRoad library makes the maps used in the GeographicAxes examples and tests. The repo can be found at: <https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad>
 
-* [FieldDataCollection_GPSRelatedCodes_GPSClass](https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass) and [FeatureExtraction_DataClean_BreakDataIntoLaps](https://github.com/ivsg-psu/FeatureExtraction_DataClean_BreakDataIntoLaps) - these are installed because the libraries above list them as dependencies. The functions in this repo do not call them directly.
+* [FieldDataCollection_GPSRelatedCodes_GPSClass](https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass) - this is installed because PlotRoad needs it. The functions in this repo do not call it directly.
 
-    The demo script installs each of these in a folder called "Utilities" under the root folder, with the release in the folder name, for example ./Utilities/DebugTools_v2026_04_18/ . They are downloaded from GitHub, so the first run needs an internet connection.
+    The demo script installs each of these in a folder called "Utilities" under the root folder, with the release in the folder name, for example ./Utilities/DebugTools_2026_12_24/ . They are downloaded from GitHub, so the first run needs an internet connection.
 
 <a href="#pathplanning_pathtools_getuserinputpath">Back to top</a>
 
@@ -162,6 +168,8 @@ The following are the top level directories within the repository:
 ## Functions
 
 ### Basic Support Functions
+
+`fcn_GetUserInputPath_updateDrawing` draws the selected points for each input type. `fcn_GetUserInputPath_demoPanels`, `fcn_GetUserInputPath_demoMenu` and `fcn_GetUserInputPath_demoIcon` play the demos and show their menu; they are copies from the IVSG template.
 
 ***
 
@@ -359,6 +367,8 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing)
+
+The notes of each release are in [Documents/Documentation_GetUserInputPath_ReleaseNotes.md](Documents/Documentation_GetUserInputPath_ReleaseNotes.md).
 
 <a href="#pathplanning_pathtools_getuserinputpath">Back to top</a>
 

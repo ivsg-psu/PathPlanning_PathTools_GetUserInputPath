@@ -255,6 +255,14 @@ function [pathXY, closedAreaXY] = fcn_GetUserInputPath_getUserInputPath(varargin
 %   %   % made again at the end, and no hidden figure is left behind.
 %   % * Fixed bug where a figure with an existing plot lost its title
 %   % * Corrected the header for figNum, pathXY and closedAreaXY
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_GetUserInputPath_getUserInputPath
+%   % * Replaced fcn_DebugTools_breakArrayByNans with an internal function,
+%   %   % so that DebugTools is not needed
+%   % * Fixed bug where a click could land in the wrong place, or be lost,
+%   %   % when another figure was the current one: the mouse position and
+%   %   % the limits were read from gca. Now always from the axes clicked in.
 
 % TO-DO:
 % - 2026_02_12 by Sean Brennan, sbrennan@psu.edu
@@ -389,7 +397,10 @@ h_fig = figure(figNum);
 % For debugging
 warning('backtrace','on');
 
-ax = gca;
+ax = get(h_fig,'CurrentAxes');
+if isempty(ax)
+	ax = axes('Parent',h_fig);
+end
 
 % Check for children
 flag_priorDataWasPlotted = 0; % No prior data exists
@@ -446,7 +457,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected path');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.-', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected path');
@@ -459,7 +470,7 @@ switch inputType
 				'MarkerSize',20, ...
 				'DisplayName','User selected points');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.', ...
 				'MarkerSize',20, ...
 				'DisplayName','User selected points');
@@ -472,7 +483,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected patch');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.-', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected patch');
@@ -485,7 +496,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected aabb');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.-', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected aabb');
@@ -498,7 +509,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected directed path');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected directed path');
@@ -511,7 +522,7 @@ switch inputType
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected one-sided segment');
 		else
-			hPoints = plot(pathXY(:,1), pathXY(:,2), ...
+			hPoints = plot(ax, pathXY(:,1), pathXY(:,2), ...
 				'r.-', ...
 				'MarkerFaceColor','r', ...
 				'DisplayName','User selected one-sided segment');
@@ -546,7 +557,7 @@ if flag_isGeoPlot
 		'LineWidth',6, ...
 		'DisplayName','Click Here To Exit');
 else
-	hExitPatch = patch('XData',nan, ...
+	hExitPatch = patch(ax, 'XData',nan, ...
 		'YData',nan, ...
 		'FaceColor',[0 0 1], ...
 		'DisplayName','Click Here To Exit');
@@ -569,7 +580,7 @@ set(h_fig, ...
 	'WindowButtonMotionFcn', @onMouseMove, ...
 	'WindowButtonUpFcn',   @onButtonUp);
 
-title({'Click to add points. Right-click inserts gap. Click-drag shifts point or moves axis.', ...
+title(ax, {'Click to add points. Right-click inserts gap. Click-drag shifts point or moves axis.', ...
 	'(-) removes prior point. (d) deletes closest point. (i) inserts point. Press Enter to finish.'});
 
 
@@ -593,7 +604,7 @@ end
 hPoints = fcn_INTERNAL_checkHandlePoints(inputType,hPoints);
 
 % For zooming, keep track of handle limits by storeing initial limits
-s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 
 setappdata(figNum,'HoldPanState',s);
 
@@ -613,17 +624,10 @@ if strcmp(inputType,'aabb')
 	end
 end
 
-	function currentPointXY = getCurrentPointXY(src,event) %#ok<INUSD>
-		% Figure out which axis was called?
-		tempHandle = hittest(src);                    % graphics object under pointer (may be [] or the axes/line/etc.)
-		tempAxisHandle = ancestor(tempHandle,'axes');
-
-		if isempty(tempAxisHandle)
-			tempAxisHandle = gca;
-		end
-
-		% Gets current cursor point in the current axes coordinate order.
-		currentPoint = get(tempAxisHandle,'CurrentPoint');
+	function currentPointXY = getCurrentPointXY(~,~)
+		% Gets the cursor point in the coordinates of the axes being clicked
+		% in. Never use gca here: another figure may be the current one.
+		currentPoint = get(ax,'CurrentPoint');
 		currentPointXY = currentPoint(1,1:2);
 	end
 
@@ -680,7 +684,7 @@ end
 		end
 
 		sel = get(h_fig,'SelectionType');    % 'normal' left, 'alt' right, 'open' double
-		subtitle(sprintf('Sel: %s',sel));
+		subtitle(ax, sprintf('Sel: %s',sel));
 
 		currentPointXY = getCurrentPointXY(src,event);
 		x = currentPointXY(1);
@@ -693,7 +697,7 @@ end
 		end
 
 		% Axis may have changed if user clicks zoom +, so check again
-		s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+		s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 		if all(x>s.startXLim) || all(x<s.startXLim) || all(y>s.startYLim) || all(y<s.startYLim)
 			return;
 		end
@@ -709,7 +713,7 @@ end
 			s.startPoint = currentPointXY;
 
 			% Get current axis limits
-			s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+			s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 
 			% Check whether the click is close to an existing point
 			closestIndex = fcn_INTERNAL_findNearestPointIndex( ...
@@ -756,7 +760,7 @@ end
 			return;
 		end
 
-		subtitle(['(X,Y) = (', num2str(currentPointXY(1)), ', ',num2str(currentPointXY(2)), ')']);
+		subtitle(ax, ['(X,Y) = (', num2str(currentPointXY(1)), ', ',num2str(currentPointXY(2)), ')']);
 
 
 		% If mouse is not down, only update coordinate display.
@@ -802,7 +806,7 @@ end
 				newLatitudeLimits  = s.startXLim - dLat;
 				newLongitudeLimits = s.startYLim - dLon;
 
-				geolimits(newLatitudeLimits,newLongitudeLimits);
+				geolimits(ax,newLatitudeLimits,newLongitudeLimits);
 			else
 				dx = currentPointXY(1) - s.startPoint(1);
 				dy = currentPointXY(2) - s.startPoint(2);
@@ -884,7 +888,7 @@ end
 			end
 
 			% Axis may have changed if user clicks zoom +, so check again
-			s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+			s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 			setappdata(figNum,'HoldPanState',s);
 			if all(x>s.startXLim) || all(x<s.startXLim) || all(y>s.startYLim) || all(y<s.startYLim)
 				return;
@@ -1023,7 +1027,7 @@ end
 					else
 						% Break path into subpaths because snap/insertion cannot work
 						% directly across [NaN NaN] separator rows.
-						cellArrayOfSubPathIndices = fcn_DebugTools_breakArrayByNans(pathXY,-1);
+						cellArrayOfSubPathIndices = fcn_INTERNAL_findSubPathIndices(pathXY);
 
 						nearestDistance = inf;
 						first_path_point_index = [];
@@ -1132,7 +1136,7 @@ end
 
 				% Get current axis limits
 				s = getappdata(figNum,'HoldPanState');
-				s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot);
+				s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax);
 
 				%%%%%%%%%%%%%
 				% FORMAT:
@@ -1351,6 +1355,22 @@ end
 
 end % Ends fcn_INTERNAL_splitPathByNaNs
 
+%% fcn_INTERNAL_findSubPathIndices
+function subPathIndices = fcn_INTERNAL_findSubPathIndices(pathXY)
+% Finds the row numbers of each subpath, the parts between NaN rows. For
+% example, 5 rows with NaN in row 3 give {[1;2], [4;5]}.
+
+rowIsPoint = ~any(isnan(pathXY),2);
+changes = diff([false; rowIsPoint; false]); % 1 where a subpath starts, -1 just after it ends
+startRows = find(changes==1);
+endRows   = find(changes==-1)-1;
+
+subPathIndices = cell(1,length(startRows));
+for ith_subpath = 1:length(startRows)
+	subPathIndices{ith_subpath} = (startRows(ith_subpath):endRows(ith_subpath))';
+end
+end % Ends fcn_INTERNAL_findSubPathIndices
+
 %% fcn_INTERNAL_buildaabbFromTwoPoints
 function aabbXY = fcn_INTERNAL_buildaabbFromTwoPoints(pathXY)
 % Builds an axis-aligned bounding box from two selected corner points.
@@ -1511,9 +1531,9 @@ end
 end % Ends fcn_INTERNAL_checkHandlePoints
 
 %% fcn_INTERNAL_fillAxisLimits
-function s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot)
+function s = fcn_INTERNAL_fillAxisLimits(s, flag_isGeoPlot, ax)
 if flag_isGeoPlot
-	[latlimOut,lonlimOut] = geolimits;
+	[latlimOut,lonlimOut] = geolimits(ax);
 
 	% In GeographicAxes, pathXY is stored as [Latitude Longitude].
 	% Therefore, startXLim corresponds to the first column latitude,
@@ -1521,7 +1541,6 @@ if flag_isGeoPlot
 	s.startXLim = latlimOut;
 	s.startYLim = lonlimOut;
 else
-	ax = gca;
 	s.startXLim = ax.XLim;
 	s.startYLim = ax.YLim;
 end

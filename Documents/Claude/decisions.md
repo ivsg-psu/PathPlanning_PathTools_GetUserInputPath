@@ -41,3 +41,13 @@ Affects: W001, W008.
 The parking-lot tool saves "All kinds, one file": the person picks a kind from a list, traces it, then picks the next; one file per lot holds each area under the name of its kind; an existing file opens for editing.  ← Q004
 Why: not given.
 Affects: W002.
+
+## D007 · 2026-12-25 00:35 ET · Sean Brennan (in the Kit's chat; passed on by the Kit's session)
+Unattended work through the night: "make sure that their respective repos are consistent with the template that the demonstration items have been developed at least to draft form ... let's hold off on the merges until after Sean returns. Each commit can be added to the same merge."
+Why: Sean is away.
+Affects: W009, W010.
+
+## D008 · 2026-12-25 00:57 ET · Sean Brennan (in this repo's chat)
+"go ahead and run the real installer"
+Why: it downloads files, so Claude had set it aside for Sean.
+Affects: W010.

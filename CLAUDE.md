@@ -17,7 +17,7 @@
 
 ## Purpose
 MATLAB tools that collect points a person clicks on a figure, on normal XY axes or on a map (`GeographicAxes`), and return them as an array. Used to trace road boundaries, lane edges, obstacles and map regions by hand. (from README.md:99-101)
-The README describes itself as "still in development (alpha testing)". (from README.md:361)
+The README describes itself as "still in development (alpha testing)". (from README.md:369)
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -26,25 +26,26 @@ The README describes itself as "still in development (alpha testing)". (from REA
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-- Demo (needs a person at the screen; also sets up the path and libraries): `script_demo_GetUserInputPath` from the repo root. (from script_demo_GetUserInputPath.m:252-317)
-- Full test suite, after the demo's setup part has run: `fcn_DebugTools_testRepoForRelease('_GetUserInputPath_')`; the demo holds this call switched off. (from script_demo_GetUserInputPath.m:288-292)
-- One test: `script_test_fcn_GetUserInputPath_<function>` (three scripts), with `Functions/` and the `Functions/` folder of each library in `Utilities/` on the path. All run hidden, under a minute each. (run by Claude 2026-12-24)   <!-- <function>: getUserInputPath, updateDrawing or getUserInputParkingLot -->
+- Demo menu (needs a person at the screen; also sets up the path and libraries): `script_demo_GetUserInputPath` from the repo root. Template release v1.10, bootstrap v1.8. In a hidden run it is driven by answers in `MATLABFLAG_GETUSERINPUTPATH_DEMO_MENU_RESPONSES`, such as `1|2|q`. (from script_demo_GetUserInputPath.m)
+- Full test suite, after the demo's setup part has run: `fcn_DebugTools_testRepoForRelease('_GetUserInputPath_')`; the demo holds this call switched off. (from script_demo_GetUserInputPath.m:156)
+- One test: `script_test_fcn_GetUserInputPath_<function>` (six scripts), with `Functions/`, `Data/` and the `Functions/` folder of each library in `Utilities/` on the path. All run hidden, 2 to 100 s each. (run by Claude 2026-12-25)
 - Rebuild or batch command: none found.
 
 ## Layout (only what differs from the profile's standard)
-- `Functions/`: `fcn_GetUserInputPath_getUserInputPath` (the main tool), `..._updateDrawing` (draws the points for each input type), `..._getUserInputParkingLot` (traces the areas of a parking lot into one file). (from Functions/)
+- `Functions/`: `fcn_GetUserInputPath_getUserInputPath` (the main tool), `..._updateDrawing` (draws the points for each input type), `..._getUserInputParkingLot` (traces the areas of a parking lot into one file); `..._demoPanels`, `_demoMenu`, `_demoIcon` are copies from the Templates repo: changes go there first, by request. (from Functions/)
 - `Functions/DEPRECATED/`: two older functions and their tests, under old names; not for new work. (from Functions/DEPRECATED/)
-- `Data/`: only `README_DATA.md`, an unfilled template. (from Data/README_DATA.md)
-- `Utilities/`: downloaded libraries, git-ignored, never edited here. (from .gitignore, README.md:138)
+- `Data/`: the recorded clicks the demos show; tests replay them. (from Data/README_DATA.md)
+- `Utilities/`: downloaded libraries, git-ignored, never edited here. (from .gitignore, README.md:142)
 
 ## Single sources ("one list in one place")
-- Libraries this repo needs: the `dependencyURLs` list in `fcn_INTERNAL_setupWorkspace`. (from script_demo_GetUserInputPath.m:423-447)
+- Libraries this repo needs: `dependencies.json`, direct ones only.
+- Demos in the menu: `demoList`, EDIT HERE block. (from script_demo_GetUserInputPath.m)
 - Kinds of area in a parking lot: `fcn_INTERNAL_listAreaNames`, EDIT HERE block; the names are the field names in saved files. (from fcn_GetUserInputPath_getUserInputParkingLot.m)
-- Input types (`path`, `points`, `patch`, `aabb`, `directedpath`, `onesidedsegment`): NOT a single source; the `validInputTypes` list is written twice and must be changed in both. (from fcn_GetUserInputPath_getUserInputPath.m:365, fcn_GetUserInputPath_updateDrawing.m:183)
-- Three helper functions (split at NaN rows, build the box, keep two points per segment) are also copied in both files. (from fcn_GetUserInputPath_getUserInputPath.m:1311, :1355, :1452; fcn_GetUserInputPath_updateDrawing.m:825, :869, :918)   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
+- Input types (`path`, `points`, `patch`, `aabb`, `directedpath`, `onesidedsegment`): NOT a single source; the `validInputTypes` list is written twice and must be changed in both. (from fcn_GetUserInputPath_getUserInputPath.m:373, fcn_GetUserInputPath_updateDrawing.m:183)
+- Three helper functions (split at NaN rows, build the box, keep two points per segment) are also copied in both files. (from fcn_GetUserInputPath_getUserInputPath.m:1315, :1375, :1472; fcn_GetUserInputPath_updateDrawing.m:825, :869, :918)   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
-- Points on a map are `[Latitude Longitude]`, one row per point. (from fcn_GetUserInputPath_getUserInputPath.m:1518)
+- Points on a map are `[Latitude Longitude]`, one row per point. (from fcn_GetUserInputPath_getUserInputPath.m:1538)
 - Points on normal axes are `[X Y]` as shown on the axes; length units UNCONFIRMED, the code names none and converts nothing.
 - A `[NaN NaN]` row separates two paths, patches or segments. (from fcn_GetUserInputPath_getUserInputPath.m:39-40)
 - The arrow of a one-sided segment is on the left side going from its first to its second point. (from fcn_GetUserInputPath_getUserInputPath.m:33-34)
@@ -52,11 +53,11 @@ The README describes itself as "still in development (alpha testing)". (from REA
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- Errata_Tutorials_DebugTools: setup, the test runner, and `fcn_DebugTools_breakArrayByNans` for the insert key. (from fcn_GetUserInputPath_getUserInputPath.m:1026)
-- PathPlanning_PathTools_PathClassLibrary: `fcn_Path_snapPointOntoNearestPath` for the insert key. (from fcn_GetUserInputPath_getUserInputPath.m:1061)
+- Errata_Tutorials_DebugTools: the installer, the release check, and needed by PathClass; this repo's own code no longer calls it. (from Installer/, dependencies.json)
+- PathPlanning_PathTools_PathClassLibrary: `fcn_Path_snapPointOntoNearestPath` for the insert key. (from fcn_GetUserInputPath_getUserInputPath.m:1065)
 - FieldDataCollection_VisualizingFieldData_PlotRoad: `fcn_plotRoad_plotLL` makes the maps in the tests. (from script_test_fcn_GetUserInputPath_updateDrawing.m:329)
-- FieldDataCollection_GPSRelatedCodes_GPSClass and FeatureExtraction_DataClean_BreakDataIntoLaps: installed for the libraries above; no direct call found here. (from script_demo_GetUserInputPath.m:435-447)
-- Repos that call this one: asked of RepoCensus (W008); until it answers, no name, input or output changes (D005).
+- FieldDataCollection_GPSRelatedCodes_GPSClass: installed because PlotRoad needs it. (seen in the install run of 2026-12-25)
+- Repos that call this one: HandTrace (`getUserInputPath`, also with `aabb`, and `updateDrawing`), PlotVehicle (`getUserInputPath`); CodeExercises has its own copy of an older function. Private repos were not searched, so tell Sean before a name, input or output changes. (from RepoCensus' receipt for W008, 2026-12-24)
 
 ## Glossary
 - aabb: axis-aligned bounding box, a rectangle set by two opposite corners. (from fcn_GetUserInputPath_getUserInputPath.m:20-24)
@@ -64,10 +65,11 @@ The README describes itself as "still in development (alpha testing)". (from REA
 - one-sided segment: a two-point line with an arrow marking its visible side. (from fcn_GetUserInputPath_getUserInputPath.m:30-35)
 
 ## Gotchas
-- **Running the demo changes files:** it goes online, deletes library folders in `Utilities/` that are not the latest release, downloads the new ones, and copies the installer over the tracked `Installer/fcn_DebugTools_autoInstallRepos.m`. (from Installer/fcn_DebugTools_autoInstallRepos.m:361, :379, :430)
-- The demo and `getUserInputPath` wait for clicks (`uiwait`), so a hidden or batch run hangs; the test script gets around this with a timer that clicks (`fcn_INTERNAL_runWithActions`). (from script_demo_GetUserInputPath.m:317, fcn_GetUserInputPath_getUserInputPath.m:604)
-- The demo also waits for a key press on any MATLAB other than R2025b, or when the folder path holds a space or a minus sign. (from script_demo_GetUserInputPath.m:587-620)
+- **Running the demo changes files:** it goes online, deletes library folders in `Utilities/` that are not the latest release, downloads the new ones, and copies the installer over the tracked `Installer/fcn_DebugTools_autoInstallRepos.m`. (from Installer/fcn_DebugTools_autoInstallRepos.m)
+- `getUserInputPath` waits for clicks (`uiwait`), so a hidden or batch run hangs; the test script gets around this with a timer that clicks (`fcn_INTERNAL_runWithActions`). (from fcn_GetUserInputPath_getUserInputPath.m:615)
+- Never `gca`, `gcf` or a plotting call without axes in this repo's functions: another figure can be the current one, and clicks then land in the wrong place (B005).
+- The demo also waits for a key press on any MATLAB other than R2025b, or when the folder path holds a space or a minus sign; not under `matlab -batch`. (from script_demo_GetUserInputPath.m, bootstrap block)
 - `getUserInputParkingLot` saves over the file it is given after each traced area; it stops with an error if the file holds other data. (from fcn_GetUserInputPath_getUserInputParkingLot.m, `fcn_INTERNAL_loadBoundaries`)
-- `getUserInputPath` closes the figure at the end unless the axes already held a plot. (from fcn_GetUserInputPath_getUserInputPath.m:1169-1172)
-- Patches on a map use `geopolyshape`, which needs the Mapping Toolbox. (from fcn_GetUserInputPath_updateDrawing.m:507, fcn_GetUserInputPath_getUserInputPath.m:542)
+- `getUserInputPath` closes the figure at the end unless the axes already held a plot. (from fcn_GetUserInputPath_getUserInputPath.m:1173-1176)
+- Patches on a map use `geopolyshape`, which needs the Mapping Toolbox. (from fcn_GetUserInputPath_updateDrawing.m:507, fcn_GetUserInputPath_getUserInputPath.m:553)
 - The test runner writes no files as read, but opens figures; the DebugTools functions it calls were not read. (from Utilities/DebugTools_v2026_04_18/Functions/fcn_DebugTools_testRepoForRelease.m:445-473)
