@@ -1,5 +1,5 @@
 # Work queue: GetUserInputPath   (updated 2026-12-25)
-Next IDs: Q005 · S001 · W011 · D009 · T003 · B006 · L001 · R001
+Next IDs: Q006 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -15,7 +15,7 @@ Next IDs: Q005 · S001 · W011 · D009 · T003 · B006 · L001 · R001
 - **aabb**: axis-aligned bounding box, a rectangle set by two opposite corners.
 
 ## Priorities
-*As of: 2026-12-25 01:08*
+*As of: 2026-12-25 01:19*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The parking-lot tool is pleasant to use
@@ -25,13 +25,13 @@ Next IDs: Q005 · S001 · W011 · D009 · T003 · B006 · L001 · R001
 - **What:** Sean traces two or three areas with getUserInputParkingLot and judges the list window and the order of steps (T001).
 - **Why:** Claude cannot judge whether the list of 37 kinds is easy to use, or whether switching between two windows is annoying.
 - **How:** The steps are under "Tests to run".
-- **Then:** Claude changes what Sean dislikes, before the merge.
+- **Then:** Claude changes what Sean dislikes, on a new branch.
 - **Next by:** Sean
 - **Next:** Do T001.
 - **Sean's part:** Light: about 5 minutes at the screen
 - **Duration:** Claude 0 min, Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-24, about 23:30
+- **As of:** 2026-12-25 01:19
 - **ID:** T001
 
 ### #2 The four demos show the tool well
@@ -50,22 +50,22 @@ Next IDs: Q005 · S001 · W011 · D009 · T003 · B006 · L001 · R001
 - **As of:** 2026-12-25 01:08
 - **ID:** T002
 
-### #3 The whole branch is merged into main
-*One branch holds everything since 2026-12-24: the kit, five bug fixes, the parking-lot tool, the tests, template v1.10 and the demos. Sean asked for merges to wait until he is back (D007).*
+### #3 Other repos get the fixes, through a release
+*The fixes are on `main` since 2026-12-25. Other repos install the newest release, which is still the one of 2026-06-27, with the bugs.*
 - **Status:** Waiting
 - **Goal:** G1
-- **What:** Sean reviews and merges `claude/2026-12-24-kit-add`, in one merge.
-- **Why:** Until then, `main` still has the bugs, and no other repo gets the fixes; they need a release after the merge.
-- **How:** The merge message is in Claude's last message of 2026-12-25.
-- **Then:** Sean decides on a release; Claude prepares its notes.
+- **What:** A release of GetUserInputPath, with notes for its users.
+- **Why:** Until then, HandTrace and every other repo that installs this library still gets the old code.
+- **How:** Claude writes the release notes in one copy/paste box and moves the full notes to the release notes file; Sean publishes the release on GitHub.
+- **Then:** HandTrace and PlotVehicle get the fixes at their next install.
 - **Next by:** Sean
-- **Next:** Review the pull request, after T001 and T002.
-- **Sean's part:** Light: about 10 minutes
-- **Duration:** Claude 0 min, Sean 10 min
-- **Can start:** when Sean is back
-- **Waits on:** Sean's return
-- **As of:** 2026-12-25 01:08
-- **ID:** W009
+- **Next:** Answer Q005, when to release.
+- **Sean's part:** Light: one answer, then about 5 minutes on GitHub
+- **Duration:** Claude 10 min, Sean 5 min
+- **Can start:** after Q005
+- **Waits on:** Q005, when to release
+- **As of:** 2026-12-25 01:19
+- **ID:** W011
 
 ### #4 HandTrace works with the five-point box
 *The box fix (B001) changes what HandTrace gets. This repo's tests show that HandTrace's way of using the box gives the same box; HandTrace has not checked its own side.*
@@ -80,7 +80,7 @@ Next IDs: Q005 · S001 · W011 · D009 · T003 · B006 · L001 · R001
 - **Sean's part:** Unattended: nothing
 - **Duration:** Claude 5 min, Sean 0 min
 - **Can start:** when HandTrace answers
-- **Waits on:** HandTrace; it does not hold up the merge, only the release
+- **Waits on:** HandTrace
 - **As of:** 2026-12-25 01:08
 - **ID:** W001
 
@@ -88,16 +88,16 @@ Next IDs: Q005 · S001 · W011 · D009 · T003 · B006 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- none
+- **Q005** (Claude to Sean, 2026-12-25): When should GetUserInputPath be released, so that other repos get the fixes? A release also gives HandTrace the five-point box, which HandTrace has not checked yet. (A) After T001 and T002, the two tests at the screen, and HandTrace's answer. (B) Now: Claude writes the release notes at once. (W011)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T001** (for Sean): is the parking-lot tool pleasant to use? In Sean's MATLAB, on this branch, from the repo root:
+- **T001** (for Sean): is the parking-lot tool pleasant to use? In Sean's MATLAB, from the repo root:
   1. Run `script_demo_GetUserInputPath` once, to set the path (it goes online and updates the libraries), and close its menu with q.
   2. Run `fcn_GetUserInputPath_getUserInputParkingLot(fullfile(tempdir,'tryLot.mat'))`. It writes only to the temporary folder.
   3. Trace two or three areas, then pick one of them again to change it, then press Finish.
   4. Judge: is the list of 37 kinds easy to use? Is going back and forth between the two windows acceptable? Is it clear which area is being traced (the name is in the window's title bar)?
-- **T002** (for Sean): do the four demos show the tool well? In Sean's MATLAB, on this branch, from the repo root:
+- **T002** (for Sean): do the four demos show the tool well? In Sean's MATLAB, from the repo root:
   1. Run `script_demo_GetUserInputPath`, and press Enter in the menu for each demo.
   2. Judge: is the pace right? Are the words clear to a new student? Is anything too small or in the way?
   3. In demo 4, click a path of your own: does it feel right, also when another window was clicked just before?
@@ -122,7 +122,7 @@ Next IDs: Q005 · S001 · W011 · D009 · T003 · B006 · L001 · R001
 - **B005**, closed 2026-12-25. Symptom: a new test for the insert key failed in one run and passed in the next. With another figure as the current one, a click landed in the wrong place or was lost. Cause: the mouse position and the limits were read from `gca`, the current axes of any figure. Fix: always the axes being clicked in; every plotting call names its axes. Guard: BUG case 90005 of script_test_fcn_GetUserInputPath_getUserInputPath.
 
 ## Finished (newest first)
-*On branch claude/2026-12-24-kit-add, not merged yet; commits: see git log.*
+- 2026-12-25 W009: Sean merged claude/2026-12-24-kit-add into `main` (pull request 1, 9985b1b), with every item below.
 - 2026-12-25 W010: template v1.10: bootstrap v1.8, `dependencies.json`, the demo menu, four draft demos with explanation files, release notes in their own file. The installer ran without errors in a fresh copy (D008).
 - 2026-12-25 W008: RepoCensus listed the callers: HandTrace, PlotVehicle, and CodeExercises with its own copy. Private repos were not searched.
 - 2026-12-24 W002: the parking-lot tool is finished as Sean chose (D006), with 7 test cases. Two list entries corrected: `asphault...` is now `asphaltSurfaceBoundaries`, and the second `raisedEntryExitKiosk_physical` is gone.
