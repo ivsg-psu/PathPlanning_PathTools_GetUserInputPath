@@ -212,6 +212,8 @@ The function can also start from an existing `startingXY` array, allowing previo
 
 `fcn_GetUserInputPath_getUserInputParkingLot` records the areas of a parking lot in one file. It shows a list of the kinds of area, such as the outer boundary, a crosswalk, or a speed bump. The user picks a kind, traces it in the figure with the controls of `fcn_GetUserInputPath_getUserInputPath`, and picks the next one, until pressing "Finish".
 
+**This function is going to be redesigned.** How it is called, and the file it saves, may change, so please do not build on it yet.
+
 ```
 pathXY = fcn_GetUserInputPath_getUserInputParkingLot(fileNameLaneBoundaries, figNum);
 ```

@@ -1,6 +1,6 @@
 # Demo: trace the areas of a parking lot into one file
 
-*Script `DemoScripts/script_demo_GetUserInputPath_parkingLot.m`; it shows `fcn_GetUserInputPath_getUserInputParkingLot`. Menu option 3 of `script_demo_GetUserInputPath`. The parking lot is a made-up drawing. DRAFT: not yet seen by Sean Brennan.*
+*Script `DemoScripts/script_demo_GetUserInputPath_parkingLot.m`; it shows `fcn_GetUserInputPath_getUserInputParkingLot`. Menu option 3 of `script_demo_GetUserInputPath`. The parking lot is a made-up drawing.*
 
 ## How to run it
 
