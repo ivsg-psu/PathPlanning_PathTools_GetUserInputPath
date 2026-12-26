@@ -1,5 +1,5 @@
-# Work queue: GetUserInputPath   (updated 2026-12-25)
-Next IDs: Q007 · S001 · W012 · D009 · T003 · B006 · L001 · R001
+# Work queue: GetUserInputPath   (updated 2026-12-26)
+Next IDs: Q008 · S001 · W013 · D011 · T003 · B006 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -11,80 +11,39 @@ Next IDs: Q007 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 *Names a cold reader (who knows the user's projects but not this session) would not know.*
 - **getUserInputPath**: the main tool, `Functions/fcn_GetUserInputPath_getUserInputPath.m`; waits while a person clicks points.
 - **updateDrawing**: `Functions/fcn_GetUserInputPath_updateDrawing.m`; draws the clicked points for each input type.
-- **getUserInputParkingLot**: the tool for tracing the areas of a parking lot, by kind, into one file.
+- **getUserInputParkingLot**: the tool for tracing the areas of a parking lot, by kind, into one file; to be redesigned.
 - **aabb**: axis-aligned bounding box, a rectangle set by two opposite corners.
 
 ## Priorities
-*As of: 2026-12-25 01:19*
-*One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
+*As of: 2026-12-26 04:32*
+*One card per topic, with its W- and T-items inside, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name or Claude. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The parking-lot tool is pleasant to use
-*The tool is finished and its results are tested by code. How the windows look and feel has been seen by nobody: all runs were hidden.*
-- **Status:** Now
+### #1 The parking-lot tool is easy to use
+*Sean tried the tool of 2026-12-24 and turned it down: "Difficult to use and big departure from previous concept." It works as tested, but will be redesigned. The README and its header say so.*
+- **Status:** Someday
 - **Goal:** G1
-- **What:** Sean traces two or three areas with getUserInputParkingLot and judges the list window and the order of steps (T001).
-- **Why:** Claude cannot judge whether the list of 37 kinds is easy to use, or whether switching between two windows is annoying.
-- **How:** The steps are under "Tests to run".
-- **Then:** Claude changes what Sean dislikes, on a new branch.
+- **What:** A new design for getUserInputParkingLot, closer to the previous concept.
+- **Why:** The lab needs a tool for marking parking lots that people want to use; this one goes back and forth between two windows, with a list of 37 kinds.
+- **How:** Design first, on paper: Sean says which previous concept is meant (Q007) and what was good about it; Claude draws the layout as pictures for Sean to judge before writing any code.
+- **Then:** Failing tests, the new tool, its demo (demo 3 shows the present one), and Sean's test at the screen.
 - **Next by:** Sean
-- **Next:** Do T001.
-- **Sean's part:** Light: about 5 minutes at the screen
-- **Duration:** Claude 0 min, Sean 5 min
-- **Can start:** now
-- **As of:** 2026-12-25 01:19
-- **ID:** T001
-
-### #2 Other repos get the fixes, through a release
-*The fixes are on `main` since 2026-12-25. Other repos install the newest release, which is still the one of 2026-06-27, with the bugs.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** A release of GetUserInputPath, with notes for its users.
-- **Why:** Until then, HandTrace and every other repo that installs this library still gets the old code.
-- **How:** Claude writes the release notes in one copy/paste box and moves the full notes to the release notes file; Sean publishes the release on GitHub.
-- **Then:** HandTrace and PlotVehicle get the fixes at their next install.
-- **Next by:** Sean
-- **Next:** Answer Q006, when to release.
-- **Sean's part:** Light: one answer, then about 5 minutes on GitHub
-- **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** after Q006
-- **Waits on:** Q006, when to release
-- **As of:** 2026-12-25 01:19
-- **ID:** W011
-
-### #3 HandTrace works with the five-point box
-*The box fix (B001) changes what HandTrace gets. This repo's tests show that HandTrace's way of using the box gives the same box; HandTrace has not checked its own side. Nothing for Sean to run here.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** Waiting on HandTrace: REQ_GetUserInputPath_W001.
-- **Why:** HandTrace may have code or saved files that expect exactly two rows.
-- **How:** HandTrace answers with a receipt in this repo's mailbox.
-- **Then:** If HandTrace needs a change, it makes it before moving to the release.
-- **Next by:** HandTrace
-- **Next:** Take the request.
-- **Sean's part:** Unattended: nothing
-- **Duration:** Claude 5 min, Sean 0 min
-- **Can start:** when a Claude session is next opened in HandTrace
-- **Waits on:** HandTrace; it does not hold up the release
-- **As of:** 2026-12-25 01:08
-- **ID:** W001
+- **Next:** Answer Q007 when this work starts.
+- **Sean's part:** Heavy: the concept, and judging the layouts
+- **Duration:** Claude 60 min, Sean 30 min
+- **Can start:** someday
+- **As of:** 2026-12-26 04:32
+- **W-items:**
+  - W012 (Claude, waiting): the parking-lot tool is redesigned; next: read the previous concept Sean names; Resumes when: Sean answers Q007
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q006** (Claude to Sean, 2026-12-25; replaces Q005, whose wait for HandTrace is dropped): When should GetUserInputPath be released, so that other repos get the fixes? (A) After T001, the parking-lot tool at the screen, so that its changes are in the release. (B) Now: Claude writes the release notes at once, and changes from T001 go into a later release. (W011)
+- **Q007** (Claude to Sean, 2026-12-26; not urgent, for the start of the redesign): Which previous concept should the new parking-lot tool of GetUserInputPath follow? (A) HandTrace's menus, which let a person trace one category after another (a guess from the names of its functions; Claude has not read them). (B) The first version of `fcn_GetUserInputPath_getUserInputParkingLot`, of 2026-02-26: one figure to click in, no second window. (C) Another one: Sean names it. (W012)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T001** (for Sean): is the parking-lot tool pleasant to use? In Sean's MATLAB, in the repo's folder, after `script_demo_GetUserInputPath` has run in that session (it sets the path):
-  1. Open a picture of a parking lot to trace over: `figure(1); clf; imshow('Images/DemoExplanation_parkingLot_lastPanel.png');`
-  2. Start the tool on it; it writes only to the temporary folder: `fcn_GetUserInputPath_getUserInputParkingLot(fullfile(tempdir,'tryLot.mat'), 1);`
-  3. In the list window, pick a kind and press "Trace this area". Click its corners in the picture, then press Return. The list comes back; do one or two more.
-  4. Pick a kind marked "(traced)", change it, press Return, then press "Finish".
-  5. Judge: is the list of 37 kinds easy to use? Is going back and forth between the two windows acceptable? Is it clear which area is being traced (the name is in the window's title bar)?
-
-### Set aside for Sean
-- none left (the installer was run with Sean's go-ahead, D008)
+- none
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -96,6 +55,9 @@ Next IDs: Q007 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
+- **W012**, what there is to build on: the present tool's tests, its file format (one structure, `parkingLotBoundaries`, one field per kind) and its list of kinds (`fcn_INTERNAL_listAreaNames`). What failed at the screen: T001, below.
+- **T001**, failed 2026-12-26 (Sean, 4:31 AM): "T001 fail. Difficult to use and big departure from previous concept. We will need to redo this".
+- **W001**, the box fix and HandTrace: HandTrace has the request REQ_GetUserInputPath_W001 to check its own side. This repo's tests show that HandTrace's way of using the box gives the same box (case 20019).
 - **B001** (W001), closed 2026-12-24. Symptom: `aabb` returned the two clicked corners. Cause: the box was built before the wait for clicks, never after. Fix: built after the wait; while clicking, only two corners are kept. Guard: BUG cases 90001 and 90002 of script_test_fcn_GetUserInputPath_getUserInputPath.
 - **B002** (W004), closed 2026-12-24. Symptom: error "A legend must be copied with its associated axes" on a figure that already had a legend. Cause: the legend was copied alone into a hidden figure. Fix: its contents and settings are saved, and it is made again at the end; it uses the legend's undocumented `PlotChildren`, the only record of which lines are listed. Guard: BUG case 90003 of the same script.
 - **B003** (W006), closed 2026-12-24. Symptom: updateDrawing drew in the current figure, not the one asked for. Cause: figNum was read and never used. Fix: draws in the axes of figure figNum. Guard: BUG cases 90001 and 90002 of script_test_fcn_GetUserInputPath_updateDrawing.
@@ -103,6 +65,9 @@ Next IDs: Q007 · S001 · W012 · D009 · T003 · B006 · L001 · R001
 - **B005**, closed 2026-12-25. Symptom: a new test for the insert key failed in one run and passed in the next. With another figure as the current one, a click landed in the wrong place or was lost. Cause: the mouse position and the limits were read from `gca`, the current axes of any figure. Fix: always the axes being clicked in; every plotting call names its axes. Guard: BUG case 90005 of script_test_fcn_GetUserInputPath_getUserInputPath.
 
 ## Finished (newest first)
+- 2026-12-26 W011: the release GetUserInputPath_v2026_12_26 is prepared. Closed at Sean's word before the merge and the release themselves, which were the only steps left (4:33 AM). To check that it was published: GitHub, Releases.
+- 2026-12-26 W001: the bounding-box type returns the box, on `main` since 9985b1b; HandTrace was asked to check its side.
+- 2026-12-26 T001: the parking-lot tool failed Sean's test; the redesign is W012.
 - 2026-12-25 T002: the four demos pass (Sean, 1:25 AM: "T002 passes"). Their "DRAFT" lines are out.
 - 2026-12-25 W009: Sean merged claude/2026-12-24-kit-add into `main` (pull request 1, 9985b1b), with every item below.
 - 2026-12-25 W010: template v1.10: bootstrap v1.8, `dependencies.json`, the demo menu, four draft demos with explanation files, release notes in their own file. The installer ran without errors in a fresh copy (D008).

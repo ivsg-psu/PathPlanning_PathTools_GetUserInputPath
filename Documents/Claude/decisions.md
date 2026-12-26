@@ -51,3 +51,13 @@ Affects: W009, W010.
 "go ahead and run the real installer"
 Why: it downloads files, so Claude had set it aside for Sean.
 Affects: W010.
+
+## D009 · 2026-12-26 04:31 ET · Sean Brennan
+The parking-lot tool will be redone, later: "T001 fail. Difficult to use and big departure from previous concept. We will need to redo this, and add this as a card item for the future."  Supersedes D006 (its way of picking kinds from a list).
+Why: as quoted.
+Affects: W012, T001.
+
+## D010 · 2026-12-26 04:31 ET · Sean Brennan
+A release right after the merge: "after the merge, let's do a release".  ← Q006
+Why: not given.
+Affects: W011.

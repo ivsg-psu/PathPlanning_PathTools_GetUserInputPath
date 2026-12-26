@@ -1,14 +1,11 @@
-# Handoff — 2026-12-25
-Was doing: Sean merged claude/2026-12-24-kit-add into main (9985b1b); the records were updated after it.
-Branch: claude/2026-12-25-after-merge, from the merged main, pushed; it holds records and the removed "DRAFT" lines, so no merge request yet. Changes from T001 go on it.
+# Handoff — 2026-12-26 04:33 ET
+Was doing: closing the session. Written before Sean's last two steps: merging claude/2026-12-25-after-merge, then publishing the release GetUserInputPath_v2026_12_26.
 Files touched (uncommitted): none
 Running now: nothing
-Next step: Sean does T001; Claude changes what Sean dislikes. Then the release (W011), as Q006 is answered. T002 (the demos) passed.
-Open questions: Q006 (when to release)
-Waiting on the user: T001 (parking-lot tool), Q006. HandTrace: REQ_GetUserInputPath_W001, which does not hold up the release.
-Review page: Documents/Documentation_GetUserInputPath_review_2026_12_25.md
+Next step: `git fetch origin`; check that the merge is on origin/main and that the release is on GitHub (without it, other repos still install the code of 2026-06-27). Then nothing is due. The one open card, the redesign of the parking-lot tool (W012), is for later and starts with Q007: which previous concept should it follow? Layouts as pictures first, no code before Sean has judged them.
+Open questions: Q007 (not urgent)
+Waiting on the user: Q007
 Gotchas found this session: never `gca` in this repo's functions (B005). In hidden runs MATLAB warns that `uiwait` is not supported; it still waits, and the tests work.
-Test results 2026-12-25, hidden, R2025b, on the merged code: main tool 30 of 30, updateDrawing 53 of 53, parking lot 22 of 22, demoPanels 59 of 59, demoMenu 27 of 27, demoIcon 15 of 15.
-Not checked: Claude has seen nothing on a screen. When the merge was made, the repo's own Utilities/ still held the older libraries; the next run of the demo updates them.
+Review page: Documents/Documentation_GetUserInputPath_review_2026_12_25.md
 Commit message ready: none
-Context not carried over: the runs are started by the `claudeRun_` files in Claude's work folder, `scratch`; `claudeRun_demos` plays the demos and makes their pictures.
+Context not carried over: what Sean means by "previous concept" (T001) was not asked before the session closed. The runs are started by the `claudeRun_` files in Claude's work folder, `scratch`; `claudeRun_releaseCheck` runs the release check, `claudeRun_demos` plays the demos.

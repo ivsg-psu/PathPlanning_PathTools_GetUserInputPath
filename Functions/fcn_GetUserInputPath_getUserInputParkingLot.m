@@ -15,6 +15,9 @@ function pathXY = fcn_GetUserInputPath_getUserInputParkingLot(fileNameLaneBounda
 % crosswalks; the "minus" or hyphen key removes the most recent point; the
 % "return" key ends the tracing of this area.
 %
+% NOTE: this function is going to be redesigned, because it is difficult to
+% use. How it is called, and the file it saves, may change.
+%
 % FORMAT:
 %
 %      pathXY = fcn_GetUserInputPath_getUserInputParkingLot(fileNameLaneBoundaries, (figNum))
@@ -93,11 +96,16 @@ function pathXY = fcn_GetUserInputPath_getUserInputParkingLot(fileNameLaneBounda
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_GetUserInputPath_getUserInputParkingLot
 %   % * Uses the axes of figure figNum, never gca
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_GetUserInputPath_getUserInputParkingLot
+%   % * Added a note to the header: the function will be redesigned
 
 
 % TO-DO:
-% - 2026_02_12 by Sean Brennan, sbrennan@psu.edu
-%   % - (add items here)
+% - 2026_12_26 by Sean Brennan, sbrennan@psu.edu
+%   % - Redesign: difficult to use, and a big departure from the previous
+%   %   % concept
 
 
 %% Debugging and Input checks

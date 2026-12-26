@@ -31,38 +31,8 @@
 %   % (GetUserInputPath_v2026_06_10)
 % 2026_06_27 - zooming on maps, drawing on an existing plot
 %   % (GetUserInputPath_v2026_06_27)
-%
-% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * Fixed bug where aabb mode returned the two clicked corners. Now
-%   %   % returns the closed box, five points, as the header says.
-%   % * Fixed error when the figure already had a legend
-%   % * Fixed bug where a figure with an existing plot lost its title
-% - In fcn_GetUserInputPath_getUserInputParkingLot
-%   % * Finished the function: the user picks and traces the areas of a
-%   %   % parking lot, saved by name in one file. Added automatic tests.
-% - In fcn_GetUserInputPath_updateDrawing
-%   % * Fixed bug where figNum was ignored: now draws in figure figNum
-% - In script_test_fcn_GetUserInputPath_getUserInputPath
-%   % * Added automatic tests of every input type, with clicks made by a timer
-% - In script_test_fcn_GetUserInputPath_updateDrawing
-%   % * Added tests of drawing in a figure that is not the current one
-% - In README.md
-%   % * Corrected the demo name, input types, dependencies and captions
-%
-% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_demo_GetUserInputPath
-%   % * Moved to IVSG template release v1.10 (bootstrap v1.8): the
-%   %   % libraries are listed in dependencies.json, and the demos are in
-%   %   % DemoScripts, chosen from a menu
-%   % * Moved the notes of earlier releases to
-%   %   % Documents/Documentation_GetUserInputPath_ReleaseNotes.md
-% - In fcn_GetUserInputPath_demoPanels, _demoMenu and _demoIcon
-%   % * Copied from the Templates repo, with their test scripts
-% - In fcn_GetUserInputPath_getUserInputPath
-%   % * No longer calls DebugTools (fcn_DebugTools_breakArrayByNans)
-%   % * Fixed bug where a click could land in the wrong place, or be lost,
-%   %   % when another figure was the current one
+% 2026_12_26 - click bugs fixed, automatic tests, demo menu, template v1.10
+%   % (GetUserInputPath_v2026_12_26)
 
 % TO-DO:
 %

@@ -4,7 +4,7 @@
 
 ## Look at first
 
-1. **T001, the parking-lot tool** (about 5 minutes): is the list of 37 kinds, and going back and forth between two windows, pleasant to use? The commands are in `Documents/Claude/work_queue.md`.
+1. T001, the parking-lot tool: failed (Sean, 2026-12-26: "Difficult to use and big departure from previous concept"). It will be redesigned.
 2. T002, the four demos: passed (Sean, 2026-12-25).
 
 ## 1. Bugs found and fixed
@@ -64,6 +64,5 @@ The first three also passed with the newly installed libraries, before the B005 
 
 ## 5. Not checked
 
-- The parking-lot tool on a screen (T001).
 - Real mouse clicks. The tests call the same functions a click calls, but the clicks come from a timer.
 - The release check (`fcn_DebugTools_testRepoForRelease`), which belongs to a release.

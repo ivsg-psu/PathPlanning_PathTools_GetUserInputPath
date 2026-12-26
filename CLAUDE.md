@@ -17,7 +17,7 @@
 
 ## Purpose
 MATLAB tools that collect points a person clicks on a figure, on normal XY axes or on a map (`GeographicAxes`), and return them as an array. Used to trace road boundaries, lane edges, obstacles and map regions by hand. (from README.md:99-101)
-The README describes itself as "still in development (alpha testing)". (from README.md:369)
+The README describes itself as "still in development (alpha testing)". (from README.md, "Major release versions")
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -32,7 +32,7 @@ The README describes itself as "still in development (alpha testing)". (from REA
 - Rebuild or batch command: none found.
 
 ## Layout (only what differs from the profile's standard)
-- `Functions/`: `fcn_GetUserInputPath_getUserInputPath` (the main tool), `..._updateDrawing` (draws the points for each input type), `..._getUserInputParkingLot` (traces the areas of a parking lot into one file); `..._demoPanels`, `_demoMenu`, `_demoIcon` are copies from the Templates repo: changes go there first, by request. (from Functions/)
+- `Functions/`: `fcn_GetUserInputPath_getUserInputPath` (the main tool), `..._updateDrawing` (draws the points for each input type), `..._getUserInputParkingLot` (traces the areas of a parking lot into one file; to be redesigned, W012); `..._demoPanels`, `_demoMenu`, `_demoIcon` are copies from the Templates repo: changes go there first, by request. (from Functions/)
 - `Functions/DEPRECATED/`: two older functions and their tests, under old names; not for new work. (from Functions/DEPRECATED/)
 - `Data/`: the recorded clicks the demos show; tests replay them. (from Data/README_DATA.md)
 - `Utilities/`: downloaded libraries, git-ignored, never edited here. (from .gitignore, README.md:142)
